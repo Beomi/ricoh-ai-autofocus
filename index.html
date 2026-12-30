@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-RTBM1+rOd4c3kZCya5hjglMv2+IQFFCUE/yy/Ru8BxQ=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Ricoh AI Autofocus · GR IV</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101113'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2373f7b1' stroke-width='4'/%3E%3C/svg%3E">
+<style>:root {
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color:#f4f6f6;
+  background:#0c0e0f;
+  --accent:#8af6bd;
+  --sub:#a2a9ac;
+  --border:#303437;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+}
+* {box-sizing:border-box}
+body {margin:0 auto; max-width:1320px; padding:0 5.5%; min-height:100svh; display:flex; flex-direction:column}
+[hidden], .symbols {display:none!important}
+svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button, a {font:inherit;color:inherit;cursor:pointer;text-decoration:none;transition:background .18s,color .18s,border-color .18s}
+button {padding:0;background:none;border:none}
+button:disabled {cursor:not-allowed}
+a:hover, .link:hover {color:var(--accent)}
+:focus-visible, .modes label:has(:focus-visible) {outline:2px solid white;outline-offset:4px}
+header, footer, .line, .heading, .activation, .readout, .alternatives {display:flex;justify-content:space-between;align-items:center;gap:12px}
+header {padding:26px 0;border-bottom:1px solid #252829}
+nav,nav a,.brand,.privacy,.eyebrow,#install,#source,.modes label {display:flex;align-items:center;gap:9px}
+.brand {font:bold 21px/1 Arial,sans-serif;letter-spacing:.05em}
+.brand svg {width:31px;height:31px;color:var(--accent)}
+nav {gap:26px;font-size:14px;color:#c2c8ca}
+nav svg {width:17px}
+#lang {border:1px solid #45484a;border-radius:6px;padding:3px 9px;font:600 13px/1.6 var(--mono)}
+#lang:hover {background:#292e2f}
+main {margin:auto 0;display:grid;grid-template-columns:1.15fr 1fr;gap:7%;padding:54px 0;align-items:center}
+.hero {padding-top:8px}
+.eyebrow {font:600 14px/1.5 var(--mono);color:var(--accent);letter-spacing:.06em;gap:12px}
+.eyebrow span {width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px #8af6bd4d}
+.eyebrow i {height:12px;width:1px;background:#51685e}
+h1,h2,h3,p {margin:0}
+h1 {font:600 clamp(50px,6.1vw,82px)/1.07 Arial,sans-serif;letter-spacing:-.068em;margin:18px 0}
+.hero p {font-size:clamp(16px,1.46vw,19px);color:#b5bbbe;letter-spacing:-.03em;line-height:1.7}
+.finder {position:relative;margin:38px 0 0;isolation:isolate;aspect-ratio:1.54}
+.finder:before,.finder:after,.ticks,.reticle {content:"";position:absolute;inset:0;z-index:-1}
+.finder:before {background:radial-gradient(ellipse,#363e41 2%,#1b1e2080 54%,transparent 74%);inset:-12% -8%}
+.finder:after {
+  background-image:linear-gradient(#d6f7ee09 1px,transparent 1px),linear-gradient(90deg,#d6f7ee09 1px,transparent 1px);
+  background-size:calc(100% / 12) calc(100% / 8);
+  mask-image:radial-gradient(ellipse,black 50%,transparent 85%);
+}
+.ticks, .reticle {
+  --w:16px;--h:1.5px;--g:linear-gradient(currentColor,currentColor);
+  background:var(--g) left top,var(--g) left top,var(--g) right top,var(--g) right top,
+             var(--g) left bottom,var(--g) left bottom,var(--g) right bottom,var(--g) right bottom;
+  background-size:var(--w) var(--h),var(--h) var(--w);background-repeat:no-repeat;color:#61686a;
+}
+.finder img {width:100%;position:absolute;top:1%;left:0}
+.reticle {inset:auto;z-index:1;left:60.94%;top:50.56%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--accent);--h:2px;--w:16%;filter:drop-shadow(0 0 5px #72ffb147)}
+.reticle:after {content:"+";font:20px/1 var(--mono);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.readout {position:absolute;bottom:3%;left:4%;right:4%;font:12px var(--mono);color:#909a9d;letter-spacing:.06em}
+.readout span:first-child {color:var(--accent)}
+.dot {padding:0 3px}
+.panel {background:#171a1c;border:1px solid var(--border);padding:clamp(24px,2.6vw,38px);border-radius:22px;box-shadow:0 20px 65px #0003;min-width:0}
+.heading {justify-content:flex-start;margin-bottom:24px}
+h2 {font-size:25px;letter-spacing:-.045em;line-height:1.25}
+.tag {font:600 11px/1.4 var(--mono);letter-spacing:.06em;border:1px solid #355749;color:var(--accent);background:#20342b;border-radius:5px;padding:2px 6px}
+fieldset {border:0;margin:0;padding:0;min-width:0}
+h3,b,.activation b {font-size:15px;letter-spacing:-.02em;font-weight:600}
+.line {margin-bottom:10px}
+.link {font-size:13px;color:#b3babc;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#666d71}
+#source {text-align:left;gap:15px;width:100%;border:1px dashed #53595d;border-radius:12px;padding:16px;background:#1e2224}
+#source svg:first-child {width:24px;height:24px;color:var(--accent)}
+#source svg:last-child {margin-left:auto;width:18px;color:#afb6ba}
+#source:hover:not(:disabled),#source.over {border-color:var(--accent);background:#202c27}
+#source.ready {border:1px solid #355749;background:#192620}
+small, #modeTip, .confirm, .privacy {display:block;color:var(--sub);font-size:13px;line-height:1.55;letter-spacing:-.015em}
+small {margin-top:3px}
+.alternatives {margin:9px 0 24px;color:#848e91;flex-wrap:wrap;gap:6px}
+.alternatives .link {text-decoration:none;font-size:12px}
+.alternatives a.link {color:var(--accent)}
+.alternatives .link:hover {text-decoration:underline}
+.modes {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes label {justify-content:center;position:relative;border-radius:10px;padding:12px 4px;border:1px solid #373c3e;color:#c9cdce;cursor:pointer;font-size:14px;font-weight:500}
+.modes input {position:absolute;opacity:0;width:1px;height:1px}
+.modes b {font:600 13px var(--mono);background:#373c3e;border-radius:5px;width:22px;height:22px;display:grid;place-items:center}
+.modes label:has(:checked){color:var(--accent);border-color:#78dca7;background:#20362b}
+.modes label:has(:checked) b {color:#10291d;background:var(--accent)}
+.modes label:hover {border-color:#8d9697}
+#modeTip {margin:9px 0 0}
+.activation {padding:20px 0;margin:20px 0;border-block:1px solid var(--border);cursor:pointer;gap:22px}
+input {accent-color:var(--accent);cursor:pointer;margin:0}
+#enable {appearance:none;flex-shrink:0;background:#484e52;border-radius:20px;width:42px;height:24px;padding:3px;transition:background .2s}
+#enable:after {content:"";display:block;width:18px;height:18px;background:white;border-radius:50%;transition:transform .2s}
+#enable:checked {background:var(--accent)}
+#enable:checked:after {transform:translateX(18px);background:#152920}
+.confirm {display:flex;gap:10px;align-items:flex-start;color:#ced2d3;cursor:pointer}
+.confirm input {width:17px;height:17px;margin-top:2px;flex-shrink:0}
+#install {margin-top:20px;width:100%;justify-content:center;background:var(--accent);color:#0b2518;font-weight:700;letter-spacing:-.02em;min-height:54px;border-radius:11px;padding:10px 14px}
+#install svg:last-child {margin-left:5px}
+#install:hover:not(:disabled) {background:#acfdd2}
+#install:disabled {color:#9aa9a2;background:#2e3e37}
+.hint {margin-top:10px;text-align:center;font-size:12px}
+.privacy {display:flex;justify-content:center;font-size:12px;color:#96a2a5;margin-top:18px;gap:6px}
+.privacy svg {width:15px;height:15px}
+.alert,#status:not(:empty),#progress {margin:0 0 18px;padding:13px 16px;border-radius:9px;background:#392622;color:#ffc0a9;font-size:14px;white-space:pre-line}
+#status.good:not(:empty),#progress {color:var(--accent);background:#20332b}
+progress {width:100%;accent-color:var(--accent);height:8px}
+#current {color:#c7d9ce}
+footer {padding:22px 0 28px;border-top:1px solid #252829;flex-wrap:wrap;color:#949da2}
+footer,footer nav {font-size:12px}
+dialog {background:#1b1e20;color:inherit;max-width:min(510px,92vw);border-radius:18px;border:1px solid #44494b;padding:30px}
+dialog::backdrop {background:#000b}
+dialog h3 {margin-top:20px}
+dialog button {float:right;font:26px/1 Arial;padding:0 4px}
+dialog p, #success p {font-size:14px;color:#c1c8ca;line-height:1.7;margin:12px 0}
+dialog a,#another {font-size:14px;color:var(--accent)}
+@media(max-width:950px){
+  body{padding:0 4%}
+  main{gap:4%;grid-template-columns:1fr 1.15fr}
+  .panel{padding:23px}
+  .hero br{display:none}
+}
+@media(max-width:760px){
+  body{max-width:575px;padding:0 5%}
+  header{padding:17px 0}
+  .brand{font-size:17px;gap:5px}
+  .brand svg{width:24px}
+  header nav{gap:14px;font-size:12px}
+  header nav svg{display:none}
+  main{grid-template-columns:100%;gap:24px;padding:30px 0}
+  .hero{padding:0}
+  .eyebrow{font-size:12px}
+  h1{font-size:clamp(42px,12vw,64px);margin:10px 0}
+  .hero p{font-size:15px}
+  .finder{width:76%;margin:18px auto 0}
+  .readout{font-size:9px}
+  .reticle{--h:1px}
+  .panel{padding:22px 19px;border-radius:16px}
+  h2{font-size:22px}
+  .heading{margin-bottom:20px}
+  .modes label{font-size:13px;gap:6px}
+  #source{padding:13px;gap:10px}
+  footer{padding:22px 0}
+}
+h1 {word-spacing:.055em;letter-spacing:-.055em}
+#source:disabled.ready {margin-bottom:22px;cursor:default}
+#source:disabled.ready svg:last-child {display:none}
+@media(min-width:761px) and (max-height:900px){
+  header{padding:19px 0}
+  main{padding:26px 0}
+  footer{padding:16px 0}
+  .panel{padding-block:26px}
+  .activation{padding:15px 0;margin:16px 0}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="focus" viewBox="0 0 24 24"><path d="M2 8V3h6m8 0h6v5m0 8v5h-6m-8 0H2v-5"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="sd" viewBox="0 0 24 24"><path d="M5 22V8l6-6h7q1 0 1 1v18q0 1-1 1ZM10 8V6m3 2V5m3 3V5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5q0-1 1-1h6l2 3h10q1 0 1 1v11q0 1-1 1H3q-1 0-1-1ZM2 10h20"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg><use href="#focus"/></svg>TENAF</div>
+  <nav>
+    <a href="https://github.com/Beomi/ricoh-ai-autofocus/blob/main/docs/INSTALL.ko.md" target="_blank" rel="noopener" id="guide"><svg><use href="#book"/></svg><span data-en="Guide">설치 가이드</span></a>
+    <a href="https://github.com/Beomi/ricoh-ai-autofocus" target="_blank" rel="noopener">GitHub ↗</a>
+    <button id="lang">EN</button>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow"><span></span> RICOH GR IV <i></i> FW 1.21</div>
+  <h1>AI Autofocus</h1>
+  <p data-en="Track eyes, faces and bodies in real time on your GR IV. Install from Chrome directly onto an SD card.">눈·얼굴·몸통을 실시간으로 추적하는 AI 인물 AF를<br> 크롬에서 SD 카드에 바로 설치하세요.</p>
+  <div class="finder" aria-hidden="true">
+    <div class="ticks"></div>
+    <img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQwIDQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkdSIElWIj4KPGRlZnM+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJtZXRhbCIgeDI9IjAuMiIgeTI9IjEiPgogICAgPHN0b3Agc3RvcC1jb2xvcj0iIzczNzc3OCIvPjxzdG9wIG9mZnNldD0iLjAxOCIgc3RvcC1jb2xvcj0iIzM5M2QzZSIvPjxzdG9wIG9mZnNldD0iLjEiIHN0b3AtY29sb3I9IiMzMDMzMzUiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzFhMWMxZSIvPjxzdG9wIG9mZnNldD0iLjk3IiBzdG9wLWNvbG9yPSIjMTAxMTEyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUwNTA1Ii8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImdyaXAiPgogICAgPHN0b3Agc3RvcC1jb2xvcj0iIzExMTIxNCIvPjxzdG9wIG9mZnNldD0iLjA5IiBzdG9wLWNvbG9yPSIjMjQyNzI5Ii8+PHN0b3Agb2Zmc2V0PSIuMzQiIHN0b3AtY29sb3I9IiMzODNiM2IiLz48c3RvcCBvZmZzZXQ9Ii41NiIgc3RvcC1jb2xvcj0iIzI5MmIyYyIvPjxzdG9wIG9mZnNldD0iLjkiIHN0b3AtY29sb3I9IiMwZTBmMTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMjI0MjYiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9Ii4xIiB5MT0iMCIgeDI9Ii44IiB5Mj0iMSI+CiAgICA8c3RvcCBzdG9wLWNvbG9yPSIjYjdiY2JiIi8+PHN0b3Agb2Zmc2V0PSIuMTQiIHN0b3AtY29sb3I9IiM2MjY3NmEiLz48c3RvcCBvZmZzZXQ9Ii4zNSIgc3RvcC1jb2xvcj0iIzI5MmQzMCIvPjxzdG9wIG9mZnNldD0iLjU3IiBzdG9wLWNvbG9yPSIjMTIxNDE1Ii8+PHN0b3Agb2Zmc2V0PSIuODEiIHN0b3AtY29sb3I9IiM0NDQ4NDkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNzE5MWIiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxyYWRpYWxHcmFkaWVudCBpZD0iZ2xhc3MiIGN4PSIuMzciIGN5PSIuMjgiIHI9Ii43NiI+CiAgICA8c3RvcCBzdG9wLWNvbG9yPSIjMzI0NDQ5Ii8+PHN0b3Agb2Zmc2V0PSIuMjkiIHN0b3AtY29sb3I9IiMxNzIzMjgiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMDkwZTE2Ii8+PHN0b3Agb2Zmc2V0PSIuNzgiIHN0b3AtY29sb3I9IiMwMzA0MDkiLz48c3RvcCBvZmZzZXQ9Ii45NSIgc3RvcC1jb2xvcj0iIzIxMjUyZSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzEwMTMxNyIvPgogIDwvcmFkaWFsR3JhZGllbnQ+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJmbGFyZSI+CiAgICA8c3RvcCBzdG9wLWNvbG9yPSIjYzNmZmY1IiBzdG9wLW9wYWNpdHk9Ii44Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzJlYWRhIiBzdG9wLW9wYWNpdHk9IjAiLz4KICA8L3JhZGlhbEdyYWRpZW50PgogIDxmaWx0ZXIgaWQ9InRleHR1cmUiPjxmZVR1cmJ1bGVuY2UgYmFzZUZyZXF1ZW5jeT0iLjU3IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPgogIDxmaWx0ZXIgaWQ9ImJsdXIiIHg9Ii01MCUiIHk9Ii0yMDAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSI1MDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIvPjwvZmlsdGVyPgogIDxwYXR0ZXJuIGlkPSJyaWJzIiB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjMTYxODFhIi8+PHBhdGggc3Ryb2tlPSIjNTI1NTU2IiBkPSJNMSAwVjQiLz48L3BhdHRlcm4+CiAgPHBhdGggaWQ9ImJvZHkiIGQ9Ik01OCA4M1E1OCA1OCA4NiA1OEg1NTJRNTg0IDU4IDU4NCA4NVYzMDdRNTg0IDMzNCA1NTkgMzM0SDc5UTU3IDMzNCA1NyAzMTNaIi8+CiAgPHBhdGggaWQ9ImhhbmRsZSIgZD0iTTU2IDE1MEw3MiAxNDZDMTA2IDEzNiAxMTEgMTAzIDE0NCAxMDNIMTg2UTIwNCAxMDMgMjA0IDEyNVYzMzJINzhRNTYgMzMyIDU2IDMxMloiLz4KICA8Y2xpcFBhdGggaWQ9ImJvZHlDbGlwIj48dXNlIGhyZWY9IiNib2R5Ii8+PC9jbGlwUGF0aD4KICA8Y2xpcFBhdGggaWQ9ImdyaXBDbGlwIj48dXNlIGhyZWY9IiNoYW5kbGUiLz48L2NsaXBQYXRoPgogIDxwYXRoIGlkPSJhcmMiIGQ9Ik0tODMgMEE4MyA4MyAwIDAgMSA4MyAwIi8+CiAgPHBhdGggaWQ9ImFyYzIiIGQ9Ik0tOTEgMEE5MSA5MSAwIDAgMCA5MSAwIi8+CjwvZGVmcz4KPGVsbGlwc2UgY3g9IjMxNyIgY3k9IjM0MiIgcng9IjI2NiIgcnk9IjEzIiBmaWx0ZXI9InVybCgjYmx1cikiIGZpbGw9ImJsYWNrIi8+CjxnIHN0cm9rZT0iIzA4MDkwYSIgc3Ryb2tlLXdpZHRoPSIyIj4KPHJlY3QgeD0iOTYiIHk9IjQ3IiB3aWR0aD0iNjciIGhlaWdodD0iMjAiIHJ4PSI3IiBmaWxsPSJ1cmwoI2dyaXApIi8+CjxyZWN0IHg9IjE3NyIgeT0iMzgiIHdpZHRoPSI4MyIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9InVybCgjcmlicykiLz4KPHJlY3QgeD0iMTc3IiB5PSIzNiIgd2lkdGg9IjgzIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSJ1cmwoI21ldGFsKSIvPgo8cGF0aCBkPSJNMjg2IDYxVjQ2SDMwMFY0MkgzNjBWNDZIMzc1VjYxWiIgZmlsbD0idXJsKCNtZXRhbCkiLz4KPHVzZSBocmVmPSIjYm9keSIgZmlsbD0idXJsKCNtZXRhbCkiLz4KPC9nPgo8dXNlIGhyZWY9IiNib2R5IiBmaWxsPSJub25lIiBzdHJva2U9IiM5NTk4OTkiIHN0cm9rZS1vcGFjaXR5PSIuMzIiLz4KPHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNTAiIGZpbHRlcj0idXJsKCN0ZXh0dXJlKSIgb3BhY2l0eT0iLjE2IiBjbGlwLXBhdGg9InVybCgjYm9keUNsaXApIi8+CjxwYXRoIGQ9Ik01NiA5MUg1ODFNMjA2IDk0VjMzMk01NzAgNjRWMzI1IiBzdHJva2U9ImJsYWNrIiBvcGFjaXR5PSIuNiIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNODAgNjBINTYyTTY1IDkzSDU3OCIgc3Ryb2tlPSIjYzJjNmM3IiBvcGFjaXR5PSIuMiIvPgo8cmVjdCB4PSI4MCIgeT0iNzAiIHdpZHRoPSI5NiIgaGVpZ2h0PSIyMyIgcng9IjkiIGZpbGw9InVybCgjcmlicykiIHN0cm9rZT0iIzBhMGIwYyIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjx1c2UgaHJlZj0iI2hhbmRsZSIgZmlsbD0idXJsKCNncmlwKSIgc3Ryb2tlPSIjMTMxNTE3Ii8+CjxyZWN0IHdpZHRoPSIyMzAiIGhlaWdodD0iMzQ1IiBmaWx0ZXI9InVybCgjdGV4dHVyZSkiIG9wYWNpdHk9Ii4zNiIgY2xpcC1wYXRoPSJ1cmwoI2dyaXBDbGlwKSIvPgo8cGF0aCBkPSJNNTkgMTUwQzEwNyAxNDEgMTEyIDEwNCAxNDMgMTA0SDE4MiIgc3Ryb2tlPSIjNzc3IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuNTUiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ0IDExNCkiPgo8Y2lyY2xlIHI9IjEyIiBmaWxsPSIjMTIxMzE0IiBzdHJva2U9IiM0NDQiLz48Y2lyY2xlIHI9IjgiIGZpbGw9IiMwODBiMGMiIHN0cm9rZT0iIzA2MDcwNyIgc3Ryb2tlLXdpZHRoPSIzIi8+PGNpcmNsZSByPSI1IiBmaWxsPSJ1cmwoI2dsYXNzKSIvPjxjaXJjbGUgY3g9Ii0yIiBjeT0iLTMiIHI9IjEuNiIgZmlsbD0iI2M1ZDZkNSIgb3BhY2l0eT0iLjUyIi8+CjwvZz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzkwIDIwNikiPgo8Y2lyY2xlIGN4PSItOSIgY3k9IjkiIHI9IjEzNCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjY1IiBmaWx0ZXI9InVybCgjYmx1cikiLz4KPGNpcmNsZSByPSIxMzMiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iIzE0MTUxNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgcj0iMTI5IiBmaWxsPSIjMjMyNTI3IiBzdHJva2U9IiMxMDEyMTMiIHN0cm9rZS13aWR0aD0iNCIvPgo8Y2lyY2xlIHI9IjEyNiIgZmlsbD0iIzE5MWExYiIgc3Ryb2tlPSIjMzkzYzNkIi8+CjxjaXJjbGUgcj0iMTIxIiBzdHJva2U9IiM0MjQ1NDciIGZpbGw9InVybCgjbWV0YWwpIi8+CjxjaXJjbGUgcj0iMTE3IiBzdHJva2U9IiMwOTBhMGEiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0iIzEyMTMxNCIvPgo8Y2lyY2xlIHI9IjExMiIgc3Ryb2tlPSJ1cmwoI3JpbmcpIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9InVybCgjbWV0YWwpIi8+CjxjaXJjbGUgcj0iMTA4IiBzdHJva2U9IiMwOTA5MGEiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0iIzE3MTkxYSIvPgo8Y2lyY2xlIHI9IjEwNCIgc3Ryb2tlPSIjNTc1YTViIiBmaWxsPSIjMTcxOTFhIi8+CjxjaXJjbGUgcj0iOTkiIHN0cm9rZT0iIzA5MDkwYSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJ1cmwoI21ldGFsKSIvPgo8Y2lyY2xlIHI9Ijk1IiBmaWxsPSIjMTMxNTE3IiBzdHJva2U9IiM1NTU4NTkiLz4KPGcgZmlsbD0iI2I1YjliYSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI2MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iOSIgbGV0dGVyLXNwYWNpbmc9IjEuNiI+Cjx0ZXh0Pjx0ZXh0UGF0aCBocmVmPSIjYXJjIiBzdGFydE9mZnNldD0iNTAlIj5HUiBMRU5TPC90ZXh0UGF0aD48L3RleHQ+Cjx0ZXh0Pjx0ZXh0UGF0aCBocmVmPSIjYXJjMiIgc3RhcnRPZmZzZXQ9IjUwJSI+Zj0xOC4zbW0gIDE6Mi44PC90ZXh0UGF0aD48L3RleHQ+CjwvZz4KPGNpcmNsZSByPSI3NiIgZmlsbD0iIzA4MDkwOSIgc3Ryb2tlPSIjMzczOTNhIi8+CjxjaXJjbGUgcj0iNzMiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iIzE1MTcxOCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CjxjaXJjbGUgcj0iNjkiIGZpbGw9IiMwYzBlMTAiLz4KPGNpcmNsZSByPSI2NSIgZmlsbD0iIzE5MWExYiIgc3Ryb2tlPSIjMDMwNDA1IiBzdHJva2Utd2lkdGg9IjUiLz4KPGNpcmNsZSByPSI1OSIgZmlsbD0iIzBhMGIwYiIgc3Ryb2tlPSIjMzAzMjMzIi8+CjxjaXJjbGUgcj0iNTQiIGZpbGw9InVybCgjZ2xhc3MpIiBzdHJva2U9IiMwMzA0MDQiIHN0cm9rZS13aWR0aD0iNCIvPgo8Y2lyY2xlIHI9IjQzIiBmaWxsPSJub25lIiBzdHJva2U9IiM0MjU0NjAiIHN0cm9rZS1vcGFjaXR5PSIuNCIvPgo8Y2lyY2xlIHI9IjM0IiBmaWxsPSJ1cmwoI2dsYXNzKSIgc3Ryb2tlPSIjMDYwNzBkIiBzdHJva2Utd2lkdGg9IjMiLz4KPGNpcmNsZSByPSIyNCIgZmlsbD0iIzA5MGIxNCIgc3Ryb2tlPSIjMjYzMjNjIi8+CjxjaXJjbGUgcj0iMTciIGZpbGw9IiMwMjAzMDQiLz4KPGVsbGlwc2Ugcng9IjIxIiByeT0iOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE5IC0zMikgcm90YXRlKC0zOCkiIGZpbGw9InVybCgjZmxhcmUpIiBvcGFjaXR5PSIuNTUiLz4KPGVsbGlwc2Ugcng9IjYiIHJ5PSI0IiBjeD0iLTE0IiBjeT0iLTE3IiBmaWxsPSIjYWNlYWQ4IiBvcGFjaXR5PSIuMzQiLz4KPHBhdGggZD0iTTQgNDVRMzIgNDMgNDMgMTJRNDMgNDAgNCA0NSIgZmlsbD0iIzgyOTRjZSIgb3BhY2l0eT0iLjU4Ii8+CjxjaXJjbGUgcj0iMi43IiBjeD0iLTkiIGN5PSItMTIiIGZpbGw9IiNkNmZiZmYiIG9wYWNpdHk9Ii43NCIvPgo8L2c+CjxjaXJjbGUgY3g9IjI0MiIgY3k9IjI3NyIgcj0iMTEiIGZpbGw9InVybCgjbWV0YWwpIiBzdHJva2U9IiMwNjA3MDgiIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSI1MjgiIHk9IjEzMSIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iMjYiIGxldHRlci1zcGFjaW5nPSItMS44IiBmaWxsPSIjZDZkN2Q2IiB0cmFuc2Zvcm09InNrZXdYKC0zKSI+R1I8L3RleHQ+CjxwYXRoIGQ9Ik01ODYgODJINTkwVjEwN0g1ODZNNTUgODJINTFWMTA3SDU1IiBzdHJva2U9IiM0NzQ5NDkiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPgo8L3N2Zz4K">
+    <div class="reticle"></div>
+    <div class="readout"><span>AF<span class="dot">·</span><span id="afMode">B</span></span><span>1/250　 F2.8　 ISO 100</span></div>
+  </div>
+</section>
+<section class="panel">
+  <div class="heading"><h2 data-en="SD card installer">SD 카드 설치</h2><span class="tag">BETA</span></div>
+  <div id="compat" class="alert" hidden data-en="Open this page directly in desktop Chrome with file access enabled.">PC용 크롬에서 이 페이지를 직접 열고 파일 접근을 허용해 주세요.</div>
+  <noscript>JavaScript를 활성화해 주세요. Enable JavaScript to install.</noscript>
+  <div id="progress" hidden><progress max="100"></progress><small id="current"></small></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <fieldset id="controls" disabled>
+    <div class="line"><h3 data-en="Installation files">설치 파일</h3><button id="help" class="link" data-en="How to prepare files">파일 준비 방법</button></div>
+    <button id="source">
+      <svg><use id="sourceIcon" href="#folder"/></svg>
+      <span><b id="sourceName" data-en="Choose firmware 1.21">펌웨어 1.21 선택</b><small id="sourceInfo" data-en="Official ZIP or fwdc248b.bin · Builds in Chrome">공식 ZIP 또는 fwdc248b.bin · 크롬에서 자동 빌드</small></span>
+      <svg><use href="#arrow"/></svg>
+    </button>
+    <div class="alternatives"><a class="link" target="_blank" rel="noopener" href="https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html" data-en="Ricoh download ↗">공식 펌웨어 받기 ↗</a>
+      <span><button class="link" id="folderBtn" data-en="SD_ROOT">SD_ROOT 폴더</button> · <button class="link" id="zip" data-en="AI ZIP">전용 ZIP</button></span>
+    </div>
+    <input type="file" id="file" accept=".bin,.zip" hidden>
+    <div class="line"><h3 data-en="Startup mode">시작 모드</h3></div>
+    <div class="modes">
+      <label><input type="radio" name="mode" value="B" checked><b>B</b><span data-en="Display only">표시만</span></label>
+      <label><input type="radio" name="mode" value="M"><b>M</b><span data-en="Half-press AF">반셔터 AF</span></label>
+    </div>
+    <p id="modeTip" data-en="Try B first. Tracking boxes appear without changing focus.">처음에는 초점을 바꾸지 않는 B 모드를 권장합니다.</p>
+    <label class="activation">
+      <span><b data-en="First use on this camera">이 카메라에서 처음 사용</b>
+      <small id="activationTip" data-en="Includes two activation files. The SD script setting persists on the camera.">활성화 파일 2개를 포함합니다. SD 스크립트 설정은 본체에 남습니다.</small></span>
+      <input type="checkbox" role="switch" id="enable" checked>
+    </label>
+    <label class="confirm"><input id="confirm" type="checkbox"><span data-en="I have a standard GR IV running 1.21 and a backed-up spare exFAT SD card. HDF and Monochrome are unsupported.">일반 GR IV 1.21과 백업을 마친 여분의 exFAT SD 카드를 준비했습니다. HDF·Monochrome은 지원하지 않습니다.</span></label>
+    <button id="install" disabled><svg><use href="#sd"/></svg><span data-en="Choose SD card & install">SD 카드 선택 후 설치</span><svg><use href="#arrow"/></svg></button>
+    <small class="hint" data-en="Select the card root containing DCIM. Granting write access starts installation.">DCIM이 보이는 카드 최상위 폴더를 선택하세요. 쓰기를 허용하면 설치가 시작됩니다.</small>
+  </fieldset>
+
+  <section id="success" hidden>
+    <h3 data-en="Before you start shooting">카메라에서 시작하기</h3>
+    <p data-en="Safely eject in your OS. Insert the card with the camera off and a charged battery.">운영체제에서 카드를 안전하게 꺼내세요. 배터리를 충전하고 전원이 꺼진 카메라에 카드를 넣으세요.</p>
+    <p id="first" data-en="Check there is no .bin at the card root. Hold MENU and power on once. Wait for Script Enable → Complete and automatic shutdown. Never confirm a firmware update.">카드 최상위에 .bin이 없는지 확인한 후 한 번만 MENU를 누른 채 전원을 켜세요. Script Enable → Complete 후 자동으로 꺼질 때까지 기다리세요. 펌웨어 업데이트는 승인하지 마세요.</p>
+    <p data-en="Power on normally without MENU. Use Auto-area AF, Face/Eye detection for Auto-area AF only, 3:2 and 28 mm.">MENU 없이 평소처럼 켜세요. 자동 영역 AF, 얼굴·눈 검출은 자동 영역 AF만, 3:2, 28 mm로 설정하세요.</p>
+    <button class="link" id="another" data-en="Prepare another card">다른 카드 준비</button>
+  </section>
+  <div class="privacy"><svg><use href="#lock"/></svg><span data-en="Processed locally. No files are uploaded.">모든 파일은 내 컴퓨터에서만 처리됩니다.</span></div>
+</section>
+</main>
+<footer><span data-en="Experimental community project · Unaffiliated with Ricoh and GRKit">비공식 실험 프로젝트 · Ricoh 및 GRKit과 독립적으로 개발되었습니다.</span><nav>
+<a href="https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.ko.md" id="recovery" target="_blank" rel="noopener" data-en="Recovery">복구 안내</a>
+<a href="https://github.com/Beomi/ricoh-ai-autofocus/blob/main/NOTICE.md" target="_blank" rel="noopener" data-en="Licenses">라이선스</a>
+<a href="./ThirdParty.txt" target="_blank" rel="noopener" data-en="Third-party notices" id="licenses">외부 구성 요소</a>
+</nav></footer>
+<dialog id="instructions">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h2 data-en="Prepare files on your computer">설치 파일 준비</h2>
+  <p data-en="This site does not distribute firmware or compiled camera programs. Review the terms and recovery guide before use.">이 사이트는 펌웨어와 완성된 카메라 실행 파일을 배포하지 않습니다. 먼저 이용 조건과 복구 안내를 확인하세요.</p>
+  <a href="https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html" target="_blank" rel="noopener">Ricoh ↗</a>　<a href="https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md" target="_blank" rel="noopener">GRKit ↗</a>
+  <h3 data-en="Build in Chrome">크롬에서 자동 빌드</h3>
+  <p data-en="Select your licensed official GR IV 1.21 ZIP or fwdc248b.bin on this computer. Chrome downloads build tools and assembles the app locally using WebAssembly. Never copy firmware to your card.">사용 권한이 있는 일반 GR IV 1.21 공식 ZIP 또는 fwdc248b.bin을 컴퓨터에서 선택하세요. 크롬이 빌드 도구를 내려받아 WebAssembly로 설치 파일을 만듭니다. 펌웨어는 SD 카드에 복사하지 마세요.</p>
+  <p data-en="If Ricoh provides a newer version, only an existing 1.21 file will work. You can also select out/SD_ROOT from tenaf.py prepare.">Ricoh에서 최신 버전만 제공한다면 별도로 보관한 1.21이 필요합니다. tenaf.py prepare로 준비한 out/SD_ROOT 폴더도 사용할 수 있습니다.</p>
+  <a id="how" target="_blank" rel="noopener" data-en="Mac build guide ↗">Mac 빌드 가이드 ↗</a>
+  <h3 data-en="Already have the dedicated ZIP?">전용 ZIP이 있다면</h3>
+  <p data-en="Choose the verified AI Autofocus ZIP directly. A GitHub source archive will not work.">AI Autofocus 전용 ZIP을 바로 선택할 수 있습니다. GitHub 소스 ZIP은 사용할 수 없습니다.</p>
+  <p data-en="Chrome cannot confirm the physical device, file system or free space. Select a spare card with a DCIM folder and at least 32 MB free. Use the Mac CLI to back up and replace an existing setup.">크롬은 실제 장치·파일 시스템·여유 공간을 확인할 수 없습니다. DCIM 폴더와 여유 공간 32 MB 이상이 있는 여분 카드를 사용하세요. 기존 설치를 백업하고 교체하려면 Mac용 CLI를 사용하세요.</p>
+</dialog>
+<script type="module">const ref = {"payload": {"SCRIPT/GRKIT/CORE.BIN": "2de8920d0b860b8e20f7f80eba53be0b22c7fa7ae4f7ce8e6b2aef111701909a", "SCRIPT/GRKIT/F636121.BIN": "b31b582b30068c67a6856a5f9625784cce99f2bd3d4653319105dded7bb4a536", "SCRIPT/GRKIT/FRESH.TXT": "7857b6945eead493232b57a4981bba298e54ba79c00d11cfe2934ac76b6a6347", "SCRIPT/GRKIT/I636121.BIN": "ee0a7cbc42703e75fd897f69eceb35e837c21fa59f579915ebf53bb31b7f94e4", "SCRIPT/GRKIT/INSTALL.SH": "577dfa190d11f6d22f4c23923ec670d0d91031db8089f714bd8db6498160a1ba", "SCRIPT/GRKIT/LOADER.TTL": "b291bce5f925a59abe0410b51c0a9b6e1cc667fde79fb19b3106d5f0ce4126b3", "SCRIPT/GRKIT/MODULES/TENAF.GRM": "2c29857f96950268fec300bcdf054f9eb3e452665865852087d1da7ecedbf1a3", "SCRIPT/GRKIT/PACKAGE.TXT": "fe4e849b120c88075fd99096e8c198a12e239c326b42968e0070778d43dded0f", "SCRIPT/GRKIT/RESIDENT.TTL": "2bdcc7c0a7a92643457bd6c13d729f2cd5bcc7282b8cf86e7e6969061e21ac76", "SCRIPT/GRKIT/SCAN.SH": "c6c87bcc707edbf2eded195b8f12bd799b04c04a4d9dfb50b24626567d4005ab", "SCRIPT/GRKIT/START.TTL": "9b9aeb4f546174c2f3abba452c1c743a5ac6d1ac0fda2ffdf448c7251c43a42f", "SCRIPT/STARTUP.TTL": "c6f992e85d9e8b0ad7cacf51c7aa6c3565beb6f18da206b8a7eaf24f1272e4ec"}, "grkit_files": {"00078560.636": "94db9a80a0e5c8f6bd8f3fce41aff6b8758f58333193ed48eb0b6db7db76afb3", "DEVELOP.MOD": "0d622b3b4e26b183a0434f876f33cf56787c9b37c9b05e850f4be4a15c8ccf2d", "SCRIPT/GRKIT/FRESH.TXT": "7857b6945eead493232b57a4981bba298e54ba79c00d11cfe2934ac76b6a6347", "SCRIPT/STARTUP.TTL": "c6f992e85d9e8b0ad7cacf51c7aa6c3565beb6f18da206b8a7eaf24f1272e4ec"}, "sd13_archive_sha256": "5fde0d70f5368d99ef7faa15eafce485027c9cdebe41f5a35ee6e4f7f2c3e3fa", "firmware_sha256": "bf4d6c35f6da1c16ed5f2943af570eab8fef326f7501a2b3ce5413fa55ec5c99", "settings": {"B": {"text": "55959817\r\n3\r\n", "hash": "09138801a6b2598c846efad873669cf939a4e92c595ebc662943df39a5bfe829"}, "M": {"text": "55959817\r\n4\r\n", "hash": "3ba1f5424400d925178a33636d15ddd55b6ecf5535a32c3a6adb7fa8523b423e"}}, "assets": {"assembly.json": "d5d706423cae5e06df47279515c03522598380a63ffadd72499ba5d925c13e7e", "grkit.wasm": "4bf79aa9679654d89dee997dd58b0e4870528c2fe17c9c3254223b6b92d61a74", "lld.wasm": "abefcb1e942fe95ab510f72317747280dff875d4459d392a5d9f10f03d0c3a30", "llvm-mc.wasm": "5d41d55aa734564e0fc133df683bc8598702517306f55f11608b5321f29e85f2"}}
+const localPackage = null
+// SPDX-License-Identifier: AGPL-3.0-only
+// Paths always come from the build-time allowlist, never from a ZIP or a card.
+const boot = 'SCRIPT/STARTUP.TTL'
+const state = 'GRKIT/STATE.TXT'
+const activation = ['DEVELOP.MOD', '00078560.636']
+const roots = ['SCRIPT', 'GRKIT', ...activation]
+
+export function fail(code, detail = '') {
+  throw Object.assign(new Error(code), { codeName: code, detail })
+}
+
+export async function digest(data) {
+  const hash = await crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('')
+}
+
+async function find(dir, path) {
+  const parts = path.split('/')
+  const name = parts.pop()
+  for (const part of parts) dir = await dir.getDirectoryHandle(part)
+  return dir.getFileHandle(name)
+}
+
+async function read(handle) {
+  const file = await handle.getFile()
+  if (file.size > 2 * 1024 ** 2) fail('invalid', handle.name)
+  return new Uint8Array(await file.arrayBuffer())
+}
+
+export async function fromFolder(dir, ref) {
+  const files = {}
+  for (const path of [...Object.keys(ref.payload), ...activation]) {
+    try {
+      files[path] = await read(await find(dir, path))
+    } catch (error) {
+      if (error.name !== 'NotFoundError') throw error
+      if (!activation.includes(path)) fail('missing', path)
+    }
+  }
+  return files
+}
+
+// Only called after matching an entire archive's pinned SHA-256. Both known
+// ZIPs have standard local headers, no data descriptors and no encryption.
+async function members(buffer, names) {
+  const data = new DataView(buffer)
+  const files = {}
+  let i = 0
+  while (data.getUint32(i, true) === 0x04034b50) {
+    const flags = data.getUint16(i + 6, true)
+    const method = data.getUint16(i + 8, true)
+    const size = data.getUint32(i + 18, true)
+    const length = data.getUint16(i + 26, true)
+    const start = i + 30 + length + data.getUint16(i + 28, true)
+    const path = new TextDecoder().decode(new Uint8Array(buffer, i + 30, length))
+    if (flags & 9 || start + size > buffer.byteLength) fail('archive')
+    i = start + size
+    const name = names.find(key => path === 'SD_ROOT/' + key)
+    if (!name) continue
+    const bytes = new Uint8Array(buffer, start, size)
+    if (method === 0) files[name] = bytes
+    else if (method === 8) {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
+      files[name] = new Uint8Array(await new Response(stream).arrayBuffer())
+    } else fail('archive')
+    if (Object.keys(files).length === names.length) return files
+  }
+  fail('archive')
+}
+
+export async function fromZip(file, ref) {
+  if (file.size > 16 * 1024 ** 2) fail('archive')
+  const buffer = await file.arrayBuffer()
+  if (await digest(buffer) !== ref.sd13_archive_sha256) {
+    fail('archive')
+  }
+  return members(buffer, Object.keys(ref.payload))
+}
+
+export async function plan(files, ref, mode, enable) {
+  if (!Object.hasOwn(ref.settings, mode)) fail('invalid')
+  const paths = Object.keys(ref.payload).filter(path => path !== boot)
+  // Finish and verify all dependencies before making startup visible.
+  paths.push(state, boot)
+  if (enable) paths.push(...activation)
+  const setting = ref.settings[mode]
+  const entries = []
+  for (const path of paths) {
+    const bytes = path === state ? new TextEncoder().encode(setting.text) : files[path]
+    const hash = path === state ? setting.hash : ref.payload[path] ?? ref.grkit_files[path]
+    if (!bytes) fail('missing', path)
+    if (await digest(bytes) !== hash) fail('invalid', path)
+    entries.push({ path, bytes, hash })
+  }
+  return entries
+}
+
+export async function preflight(root) {
+  let dcim = false
+  for await (const entry of root.values()) {
+    const key = entry.name.toUpperCase().trimEnd()
+    if (key.endsWith('.BIN')) fail('firmware', entry.name)
+    if (roots.some(name => key === name || key === '._' + name)) fail('conflict', entry.name)
+    if (key === 'DCIM' && entry.kind === 'directory') dcim = true
+  }
+  if (!dcim) fail('root')
+}
+
+async function absent(dir, name) {
+  try {
+    await dir.getFileHandle(name)
+  } catch (error) {
+    if (error.name === 'NotFoundError') return
+    throw error
+  }
+  fail('conflict', name)
+}
+
+async function check(handle, hash, path) {
+  if (await digest(await read(handle)) !== hash) fail('readback', path)
+}
+
+// Only remove our own matching files and empty directories. Never recurse
+// into a card during cleanup, even after a disconnect or another tab's edit.
+async function rollback(created) {
+  let clean = true
+  for (const { dir, name, handle, hash } of created.reverse()) {
+    try {
+      if (hash) {
+        const current = await dir.getFileHandle(name)
+        if (!await current.isSameEntry(handle)) fail('changed')
+        const bytes = await read(current)
+        if (bytes.length && await digest(bytes) !== hash) fail('changed')
+      } else if (!await (await dir.getDirectoryHandle(name)).isSameEntry(handle)) fail('changed')
+      await dir.removeEntry(name)
+    } catch {
+      clean = false
+    }
+  }
+  return clean
+}
+
+export async function install(root, files, ref, mode, enable, progress) {
+  const entries = await plan(files, ref, mode, enable)
+  await preflight(root)
+  const dirs = new Map([['', root]])
+  const created = []
+  const total = entries.length * 2
+  let done = 0
+  try {
+    for (const { path, bytes, hash } of entries) {
+      const parts = path.split('/')
+      const name = parts.pop()
+      let dir = root
+      let prefix = ''
+      progress('writing', path, done, total)
+      for (const part of parts) {
+        prefix += '/' + part
+        if (!dirs.has(prefix)) {
+          await absent(dir, part)
+          const handle = await dir.getDirectoryHandle(part, { create: true })
+          created.push({ dir, name: part, handle })
+          dirs.set(prefix, handle)
+        }
+        dir = dirs.get(prefix)
+      }
+      await absent(dir, name)
+      const handle = await dir.getFileHandle(name, { create: true })
+      created.push({ dir, name, handle, hash })
+      const stream = await handle.createWritable({ mode: 'exclusive' })
+      try {
+        await stream.write(bytes)
+        await stream.close()
+      } catch (error) {
+        await stream.abort().catch(() => {})
+        throw error
+      }
+      await check(handle, hash, path)
+      done++
+    }
+    for (const { path, hash } of entries) {
+      progress('checking', path, done, total)
+      await check(await find(root, path), hash, path)
+      done++
+    }
+    for await (const entry of root.values()) {
+      if (entry.name.toUpperCase().trimEnd().endsWith('.BIN')) fail('firmware', entry.name)
+    }
+    progress('checking', '', done, total)
+    return entries.length
+  } catch (cause) {
+    const clean = await rollback(created)
+    throw Object.assign(new Error('write', { cause }), { codeName: clean ? 'rolledBack' : 'partial' })
+  }
+}
+
+// Official ZIP input is not trusted. Inspect the central directory only,
+// select exactly one expected file, and cap both input and inflated output.
+const firmwareSize = 38917288
+
+async function firmwareMember(buffer) {
+  const data = new DataView(buffer)
+  const word = i => data.getUint16(i, true)
+  const long = i => data.getUint32(i, true)
+  const end = buffer.byteLength - 22
+  let eocd = end
+  while (eocd >= 0 && eocd >= end - 65535 &&
+         (long(eocd) !== 0x06054b50 || word(eocd + 20) !== end - eocd)) eocd--
+  if (eocd < 0 || eocd < end - 65535 || long(eocd + 4) || word(eocd + 10) > 4096) fail('badFirmware')
+  let pos = long(eocd + 16)
+  if (pos + long(eocd + 12) !== eocd) fail('badFirmware')
+  let result
+  for (let n = 0; n < word(eocd + 10); n++) {
+    if (long(pos) !== 0x02014b50) fail('badFirmware')
+    const length = word(pos + 28)
+    const path = new TextDecoder().decode(new Uint8Array(buffer, pos + 46, length))
+    if (path.split('/').pop().toLowerCase() === 'fwdc248b.bin') {
+      const local = long(pos + 42)
+      const method = word(pos + 10)
+      const start = local + 30 + word(local + 26) + word(local + 28)
+      const size = long(pos + 20)
+      if (result || long(pos + 24) !== firmwareSize || (word(pos + 8) & 1) ||
+          (long(pos + 38) >>> 28) === 10 || long(local) !== 0x04034b50 ||
+          start + size > long(eocd + 16) || ![0, 8].includes(method)) fail('badFirmware')
+      result = { start, size, method }
+    }
+    pos += 46 + length + word(pos + 30) + word(pos + 32)
+  }
+  if (!result || pos !== eocd) fail('badFirmware')
+  const { start, size, method } = result
+  if (!method) return buffer.slice(start, start + size)
+  const stream = new Blob([new Uint8Array(buffer, start, size)]).stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'))
+  const bytes = new Uint8Array(firmwareSize)
+  let written = 0
+  for await (const chunk of stream) {
+    bytes.set(chunk, written)
+    written += chunk.length
+  }
+  if (written !== firmwareSize) fail('badFirmware')
+  return bytes.buffer
+}
+
+export async function firmwareInput(file, ref) {
+  if (file.size > 128 * 1024 ** 2) fail('badFirmware')
+  let buffer = await file.arrayBuffer()
+  if (file.name.toLowerCase().endsWith('.zip')) {
+    try {
+      buffer = await firmwareMember(buffer)
+    } catch {
+      fail('badFirmware')
+    }
+  }
+  if (buffer.byteLength !== firmwareSize || await digest(buffer) !== ref.firmware_sha256) fail('badFirmware')
+  return buffer
+}
+
+// SPDX-License-Identifier: AGPL-3.0-only
+const $ = id => document.getElementById(id)
+const supported = window.isSecureContext && 'showDirectoryPicker' in window && window === window.top
+let english = new URLSearchParams(location.search).get('lang') === 'en'
+let files = null
+let busy = false
+let writing = false
+let installed = 0
+let sourceLabel = ''
+let message = null
+const t = (ko, en) => english ? en : ko
+const mode = () => document.querySelector('input[name=mode]:checked').value
+
+const messages = {
+  missing: ['필수 파일이 없습니다. out/SD_ROOT 폴더를 선택하세요.', 'Missing a required file. Select out/SD_ROOT.'],
+  invalid: ['설치 파일이 검증된 버전과 다릅니다. 설치를 중단했습니다.', 'File verification failed. Installation stopped.'],
+  archive: ['검증된 AI Autofocus 전용 ZIP을 선택하세요. 소스 ZIP은 사용할 수 없습니다.', 'Select the verified AI Autofocus ZIP, not a source archive.'],
+  badFirmware: ['일반 GR IV용 공식 1.21 ZIP 또는 fwdc248b.bin과 일치하지 않습니다.', 'Expected the official standard GR IV 1.21 ZIP or fwdc248b.bin.'],
+  build: ['자동 빌드에 실패했습니다. 네트워크를 확인하고 다시 시도하거나 SD_ROOT 폴더를 선택하세요.', 'Build failed. Check the connection and retry, or select a prepared SD_ROOT.'],
+  conflict: ['기존 설치 파일이 있어 쓰지 않았습니다. 다른 카드 또는 백업을 지원하는 Mac 설치 도구를 사용하세요.', 'Existing setup detected. Use a spare card or the Mac installer with backup.'],
+  root: ['DCIM 폴더가 없습니다. 카메라에서 사용한 여분 SD 카드의 최상위 폴더를 선택하세요.', 'DCIM not found. Choose the root of a spare card initialized by your camera.'],
+  firmware: ['카드 최상위에 .bin이 있습니다. 컴퓨터로 옮긴 후 다시 시도하세요. MENU로 부팅하지 마세요.', 'Remove the .bin from the card root before retrying. Do not boot with MENU.'],
+  readback: ['기록한 파일의 내용이 다릅니다.', 'Read-back mismatch.'],
+  rolledBack: ['설치를 중단하고 이번에 만든 파일을 정리했습니다. 쓰기 잠금·권한·여유 공간을 확인하세요.', 'Installation stopped. New files were removed. Check write protection, permissions and free space.'],
+  partial: ['설치가 중단되어 일부 파일이 남았을 수 있습니다. 카메라에 넣지 마세요. 카드 내용을 확인하고 복구 안내를 참고하세요.', 'Installation incomplete. Some files may remain. Keep the card out of the camera and consult Recovery.'],
+  denied: ['접근 권한이 없습니다. 크롬에서 폴더 접근을 허용하고 SD 카드의 잠금을 확인하세요.', 'Access denied. Allow folder access in Chrome and check the write lock.'],
+  unavailable: ['파일에 접근할 수 없습니다. 연결과 권한을 확인한 뒤 다시 시도하세요.', 'Cannot access files. Check connection and permissions and retry.'],
+  busy: ['다른 탭에서 설치 중입니다. 완료 후 다시 시도하세요.', 'An installation is running in another tab. Try again when it finishes.'],
+}
+function describe(error) {
+  const key = error.codeName || (['NotAllowedError', 'SecurityError'].includes(error.name) ? 'denied' : 'unavailable')
+  const label = t(...(messages[key] || messages.unavailable))
+  const detail = error.detail || (error.cause ? describe(error.cause) : error.name === 'Error' ? '' : error.name)
+  return [label, detail].filter(Boolean).join('\n')
+}
+function update() {
+  $('compat').hidden = supported
+  $('controls').disabled = !supported || busy
+  $('controls').hidden = Boolean(installed)
+  $('success').hidden = !installed
+  $('first').hidden = !$('enable').checked
+  $('install').disabled = !files || !$('confirm').checked || busy
+  $('lang').disabled = busy
+  $('activationTip').textContent = $('enable').checked
+    ? t('활성화 파일 2개를 포함합니다. SD 스크립트 설정은 본체에 남습니다.', 'Includes two activation files. The SD script setting persists on the camera.')
+    : t('SD 스크립트가 이미 켜진 본체용입니다. 활성화 파일을 제외합니다.', 'For cameras with SD scripts already enabled. Skips the two activation files.')
+  $('source').classList.toggle('ready', !!files)
+  $('sourceIcon').setAttribute('href', files ? '#check' : '#folder')
+  $('sourceName').textContent = files ? sourceLabel : t('펌웨어 1.21 선택', 'Choose firmware 1.21')
+  $('sourceInfo').textContent = files
+    ? t('SHA-256 검증 완료', 'SHA-256 verified') + ' · ' + ($('enable').checked ? 15 : 13) + t('개 파일', ' files')
+    : t('공식 ZIP 또는 fwdc248b.bin · 크롬에서 자동 빌드', 'Official ZIP or fwdc248b.bin · Builds in Chrome')
+  $('afMode').textContent = mode()
+  $('modeTip').textContent = mode() === 'B'
+    ? t('처음에는 초점을 바꾸지 않는 B 모드를 권장합니다.', 'Try B first. Tracking boxes appear without changing focus.')
+    : t('반셔터를 누르면 추적한 위치에 초점을 맞춥니다. 오인식에 주의하세요.', 'Half-press to focus on the tracked target. False detections are possible.')
+  $('progress').hidden = !busy
+  $('status').classList.toggle('good', !!installed)
+  $('status').textContent = installed
+    ? t('설치 완료 · ', 'Installed · ') + installed + t('개 파일 재검증 완료', ' files verified') + ' · ' + mode()
+    : message ? describe(message) : ''
+}
+function translate() {
+  document.documentElement.lang = english ? 'en' : 'ko'
+  for (const el of document.querySelectorAll('[data-en]')) {
+    if (!el.dataset.ko) el.dataset.ko = el.innerHTML
+    if (english) el.textContent = el.dataset.en
+    else el.innerHTML = el.dataset.ko
+  }
+  for (const id of ['guide', 'recovery']) {
+    $(id).href = $(id).href.replace(/(\.(?:ko|en))?\.md$/, english ? (id === 'guide' ? '.en.md' : '.md') : '.ko.md')
+  }
+  $('how').href = $('guide').href
+  $('lang').textContent = english ? '한국어' : 'EN'
+  update()
+}
+function progress(text, percent) {
+  $('current').textContent = text
+  $('progress').querySelector('progress').value = percent
+}
+async function task(action) {
+  if (busy) return
+  busy = true
+  message = null
+  progress(t('확인 중…', 'Checking…'), 1)
+  update()
+  try {
+    await action()
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      message = error
+      $('confirm').checked = false
+    }
+  } finally {
+    busy = false
+    writing = false
+    update()
+    if (message || installed) $('status').scrollIntoView({ block: 'nearest' })
+  }
+}
+async function build(firmware) {
+  const worker = new Worker('./worker.mjs', { type: 'module' })
+  try {
+    return await new Promise((resolve, reject) => {
+      const error = () => reject(Object.assign(Error('build'), { codeName: 'build' }))
+      worker.onerror = worker.onmessageerror = error
+      worker.onmessage = ({ data }) => {
+        if (data.error) error()
+        else if (data.files) resolve(data.files)
+        else progress(t('자동 빌드 중 · ', 'Building · ') + data.step + ' ' + data.percent + '%', data.percent)
+      }
+      worker.postMessage({ firmware, hashes: ref.assets, expected: ref.firmware_sha256 }, firmware ? [firmware] : [])
+    })
+  } finally {
+    worker.terminate()
+  }
+}
+async function prepare(input, type) {
+  files = null
+  $('confirm').checked = false
+  update()
+  let next
+  if (type === 'firmware') next = await build(await firmwareInput(input, ref))
+  else if (type === 'zip') next = await fromZip(input, ref)
+  else if (type === 'local') next = input
+  else next = await fromFolder(input, ref)
+  await plan(next, ref, 'B', false)
+  if (!next[activation[0]] && !next[activation[1]]) Object.assign(next, await build(null))
+  await plan(next, ref, 'B', true)
+  files = next
+  sourceLabel = type === 'local' ? 'TENAF · GR IV 1.21' : input.name
+}
+$('help').onclick = () => $('instructions').showModal()
+$('lang').onclick = () => { english = !english; translate() }
+$('controls').onchange = event => {
+  if (event.target !== $('file')) message = null
+  update()
+}
+$('folderBtn').onclick = () => task(async () => {
+  const input = await window.showDirectoryPicker({ id: 'tenaf-source', mode: 'read' })
+  await prepare(input, 'folder')
+})
+function pick(type) {
+  $('file').value = ''
+  $('file').accept = type === 'zip' ? '.zip' : '.zip,.bin'
+  $('file').onchange = () => {
+    const input = $('file').files[0]
+    if (input) task(() => prepare(input, type))
+  }
+  $('file').click()
+}
+$('source').onclick = () => pick('firmware')
+$('zip').onclick = () => pick('zip')
+$('source').ondragover = event => {
+  event.preventDefault()
+  if (!busy) $('source').classList.add('over')
+}
+$('source').ondragleave = () => $('source').classList.remove('over')
+$('source').ondrop = event => {
+  event.preventDefault()
+  $('source').classList.remove('over')
+  if (busy || !supported) return
+  const item = event.dataTransfer.items[0]
+  if (!item || item.kind !== 'file') return
+  task(async () => {
+    const entry = await item.getAsFileSystemHandle()
+    if (entry.kind === 'directory') await prepare(entry, 'folder')
+    else await prepare(await entry.getFile(), 'firmware')
+  })
+}
+$('install').onclick = () => task(async () => {
+  if (!files || !$('confirm').checked) return
+  const root = await window.showDirectoryPicker({ id: 'tenaf-card', mode: 'readwrite' })
+  await navigator.locks.request('tenaf-install', { ifAvailable: true }, async lock => {
+    if (!lock) fail('busy')
+    writing = true
+    installed = await install(root, files, ref, mode(), $('enable').checked, (stage, path, done, total) => {
+      const label = stage === 'writing' ? t('기록 중', 'Writing') : t('재검증 중', 'Verifying')
+      progress(label + ' · ' + root.name + ' / ' + path, 100 * done / total)
+    })
+  })
+})
+$('another').onclick = () => {
+  installed = 0
+  $('confirm').checked = false
+  update()
+}
+window.addEventListener('beforeunload', event => {
+  if (writing) {
+    event.preventDefault()
+    event.returnValue = true
+  }
+})
+translate()
+if (localPackage) {
+  document.querySelector('.alternatives').hidden = true
+  $('licenses').hidden = true
+  $('source').ondrop = $('source').ondragover = null
+  $('source').disabled = true
+  task(() => prepare(Object.fromEntries(Object.entries(localPackage).map(([path, value]) =>
+    [path, Uint8Array.from(atob(value), char => char.charCodeAt(0))])), 'local'))
+}
+</script>
+</body>
+</html>
