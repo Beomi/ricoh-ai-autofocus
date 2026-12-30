@@ -1,6 +1,6 @@
 # SD 13 installation and recovery
 
-[한국어](INSTALL.ko.md) · [Model and limitations](MODEL.md) · [Licensing](../NOTICE.md)
+[English README](../README.md) · [한국어 README](../README.ko.md) · [한국어 설치](INSTALL.ko.md) · [Technical Details](../TECHNICAL_DETAILS.md) · [Model & limitations](MODEL.md) · [Licensing](../NOTICE.md)
 
 **Only for a regular RICOH GR IV already running official firmware 1.21.** No HDF or Monochrome claim. The [upstream support table](https://github.com/ahonn/GRKit/blob/v1.8.2/README.md#supported-cameras) lists 1.21 as supported, separately from cameras tested on hardware. The [GR IV installation document](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/INSTALLATION-GR4.md) still says 1.11 at the top. The official GR IV v1.8.2 archive and its verified manifest include 1.21. This extension is an independent, experimental build.
 

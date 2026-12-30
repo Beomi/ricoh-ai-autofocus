@@ -1,6 +1,6 @@
 # SD 13 모델과 검증 범위
 
-[설치](INSTALL.ko.md) · [출처](../NOTICE.md) · [파일 해시](../reference.json)
+[한국어 README](../README.ko.md) · [English README](../README.md) · [기술 상세](../TECHNICAL_DETAILS.md) · [설치](INSTALL.ko.md) · [출처](../NOTICE.md) · [파일 해시](../reference.json)
 
 SD 13은 정체를 식별하는 모델이 아닙니다. 라이브뷰의 밝기 영상에서 자동 초점을 맞출 위치를 고릅니다. 어두운 장면, 가림, 모션 블러와 여러 인물이 있는 구도에서는 잘못된 사람이나 배경을 선택할 수 있습니다.
 

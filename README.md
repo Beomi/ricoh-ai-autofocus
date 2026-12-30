@@ -1,73 +1,192 @@
 # Ricoh AI Autofocus · TENAF SD 13
 
-**일반 RICOH GR IV · 공식 펌웨어 1.21 · 실험용 SD 카드 프로젝트**
+**Experimental SD-card AI subject tracking for the standard RICOH GR IV (official firmware 1.21)**
 
-반셔터를 누르기 전부터 인물을 따라가며 눈, 얼굴, 몸통 중 현재 신뢰할 수 있는 영역을 표시합니다. **B**에서는 표시만 하고, **M**에서는 자동 영역 AF의 반셔터 측거에 선택한 위치를 전달합니다. 확인된 대상이 없으면 카메라의 일반 AF 경로로 돌아갑니다.
+[한국어 README](README.ko.md) · [Technical Details](TECHNICAL_DETAILS.md) · [Detailed Setup & Recovery](docs/INSTALL.en.md) · [Model & Benchmarks](docs/MODEL.md) · [Notices & License](NOTICE.md)
 
-[한국어 설치·복구 안내](docs/INSTALL.ko.md) · [English setup](docs/INSTALL.en.md) · [모델과 측정 결과](docs/MODEL.md) · [소스 및 라이선스](NOTICE.md)
+---
+
+## What It Does
+
+TENAF SD 13 adds real-time AI person tracking to your **standard RICOH GR IV (firmware 1.21)** directly from an SD card—**without flashing your camera's firmware**.
+
+Even before you half-press the shutter, it tracks people in the frame and highlights the most reliable target it can see (**Eye → Face → Torso**):
+
+- **Mode `B` (`Async view` — Display only):** Draws the tracking box on the screen without touching autofocus. Best for trying it out safely first.
+- **Mode `M` (`Async AF` — Display + AF):** Hands the tracked position to your camera's **Auto-area AF** when you half-press the shutter. If no person is confidently detected, your camera automatically falls back to its normal autofocus.
 
 > [!WARNING]
-> 현재 SD 13은 로컬 빌드·모의 측거·카드 파일 대조를 마친 시험판입니다. 실제 촬영에서의 합초율, 발열과 장시간 안정성은 검증 전입니다. 사람 없는 장면에서도 네모가 뜰 수 있고 M에서는 그 위치로 측거할 수 있습니다. 중요한 촬영 전에는 별도 카드에서 **B**로 먼저 확인하세요.
+> **Please read before trying this**
+> - **Standard RICOH GR IV on official firmware `1.21` only.** Do not use this on GR IV HDF, Monochrome, or any other firmware version.
+> - **Experimental build:** Local builds, simulated metering, and card verification have been completed, but real-world focus hit rate, heat, and long-term camera stability are not yet field-verified. False tracking boxes can appear on empty backgrounds (and in Mode `M` may focus there). **Always test on a spare SD card in Mode `B` first** before any important shoot.
+> - **One-time camera setting:** This installation never flashes firmware; it loads from the SD card into RAM at boot. However, enabling SD scripts for the first time turns on a **camera setting that stays enabled even after you remove the card** (you can turn it off anytime using GRKit's removal steps).
+> - **Why you build locally on your Mac:** Because of [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html) and [GRKit's license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md), this repository does not distribute firmware files, prebuilt binaries, or ready-to-copy SD card ZIPs. The helper script builds a verified package locally on your Mac using your own authorized copy of official `1.21` firmware (read-only—never uploaded and never copied to your SD card). Do **not** copy `TENAF.GRM` or `sd13.npz` onto a stock GRKit card, and do not mix existing GRKit modules or recipes with this package.
+> - Check your rights under [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html), [GRKit's terms](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md), and the [GRKit recovery guide](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.md) before proceeding.
 
-## 펌웨어와 SD 카드
+---
 
-이 설치 절차는 본체 펌웨어를 업데이트하지 않습니다. 전원을 켤 때 SD에서 코드를 불러와 작동 중인 카메라의 RAM에서 실행합니다. SD 스크립트를 처음 활성화하면 **그 설정은 카드를 빼도 유지**됩니다. 이 프로젝트에서는 빠른 시작용 펌웨어 설치를 사용하지 않습니다.
+## What You Need
 
-[GRKit v1.8.2](https://github.com/ahonn/GRKit/releases/tag/v1.8.2) 기반으로 실행부를 수정했습니다. 일반 GRKit에 `TENAF.GRM` 또는 `sd13.npz`만 복사하면 AF가 동작하지 않습니다. 아래 도구가 지원 버전을 확인하고, 검증된 정수 가중치를 실행부에 포함해 전용 패키지를 만듭니다. **기존 GRKit 모듈을 함께 사용하지 않습니다.** 생성하는 전용 패키지는 공식 GRKit 서명 배포판이 아닙니다.
+1. A **standard RICOH GR IV** running official firmware **1.21**, with a **charged battery**
+2. A **spare SD card** already formatted as **exFAT** (back up any photos or settings first—this tool never formats cards) and an SD card reader
+3. A **Mac** (direct card writing and verification is built for macOS; tested on Apple Silicon)
+4. Your own authorized copy of **official RICOH GR IV firmware `1.21`** (the ZIP or `fwdc248b.bin`) from [Ricoh's official download page](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html) — keep it on your Mac only (**never put it on your SD card**)
+5. Free Mac tools installed once: Xcode Command Line Tools, [Python 3.11+](https://www.python.org/downloads/macos/), and [Rust (`rustup`)](https://rustup.rs/)
 
-[GRKit 라이선스 고지](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md)에 따르면 실행부에는 펌웨어 확인용 Ricoh 데이터가 일부 들어갑니다. 따라서 공개 저장소에는 펌웨어, 완성된 실행 바이너리, SD ZIP을 싣지 않습니다. 소스 빌드에는 사용자가 적법하게 사용할 수 있는 공식 1.21 파일을 **컴퓨터에서만** 읽기 전용으로 사용합니다. [Ricoh의 이용 조건](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html)은 복제·수정·역공학·양도를 제한합니다. 적용되는 약관과 사용 권한을 먼저 확인하세요. [GRKit 사용 조건](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md)과 [복구 가이드](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.ko.md)도 확인하세요.
+---
 
-## 빠른 시작
+## Step-by-Step Guide
 
-[환경 준비](docs/INSTALL.ko.md#준비물)를 마친 macOS 사용자용입니다. 아래는 **이미 SD 스크립트가 활성화된 카메라**에서 B로 시작합니다. 처음이라면 [최초 활성화 순서](docs/INSTALL.ko.md#처음-활성화하는-경우)를 먼저 읽으세요.
+### Step 1: One-Time Mac Setup
+
+If `git --version` or `clang --version` is not available on your Mac, run `xcode-select --install` first. Once Python and `rustup` are installed, run these commands in Terminal:
 
 ```sh
 git clone https://github.com/Beomi/ricoh-ai-autofocus.git
 cd ricoh-ai-autofocus
+rustup toolchain install 1.99.0 --profile minimal
 python3 -m venv .venv
 .venv/bin/python -m pip install ziglang==0.14.1
-.venv/bin/python tenaf.py prepare --firmware "$HOME/Downloads/fwdc248b.bin" --mode B
+```
+
+> [!TIP]
+> Already have a local `GR-IV-121-SD-13-Mixed.zip`? You can skip installing Rust/Clang and use `python3` directly—see [Detailed Setup & Recovery](docs/INSTALL.en.md#prepare-on-the-mac).
+
+---
+
+### Step 2: Prepare the SD Card Files on Your Mac
+
+This step builds and verifies everything inside a local `out/SD_ROOT` folder on your Mac. **Nothing is written to your SD card yet.**
+
+Replace `$HOME/Downloads/fwdc248b.bin` with the actual path to your downloaded `1.21` firmware file (`.bin` or official `.zip`).
+
+#### Case A: First time using GRKit / TENAF on this camera
+
+Use `--enable-scripts` so the card includes the one-time activation files, and start safely in display-only **Mode `B`**:
+
+```sh
+.venv/bin/python tenaf.py prepare \
+  --firmware "$HOME/Downloads/fwdc248b.bin" \
+  --enable-scripts --mode B
 .venv/bin/python tenaf.py check
 ```
 
-`prepare`는 GitHub 최신 정식 GRKit 릴리스와 고정된 지원 버전을 대조합니다. 공식 GR IV ZIP과 소스를 받아 서명과 해시를 검증하고 로컬 `out/SD_ROOT`를 만듭니다. 이 단계에서 SD에 쓰지 않습니다. [기존 SD 13 ZIP](docs/INSTALL.ko.md#이미-sd-13-zip이-있는-경우)이 있다면 소스 빌드를 생략할 수 있습니다.
+#### Case B: SD scripts are already enabled on this camera (or making a second card)
 
-SD를 리더에 꽂고 실제 볼륨 이름으로 바꾸세요. 첫 명령은 미리보기입니다. 기기와 용량을 확인한 뒤 두 번째 명령을 실행합니다.
+Leave out `--enable-scripts`. Start with `--mode B` (display only) or `--mode M` (AF active):
+
+```sh
+.venv/bin/python tenaf.py prepare \
+  --firmware "$HOME/Downloads/fwdc248b.bin" \
+  --mode B
+.venv/bin/python tenaf.py check
+```
+
+*(Need to prepare a second configuration later? Pass a new folder like `--out out-m` to `prepare`, `check`, and `install`.)*
+
+---
+
+### Step 3: Write Safely to Your SD Card
+
+1. Insert your SD card into your Mac and check its name in **Finder** (for example, `Untitled` → `/Volumes/Untitled`).
+2. Replace `Untitled` below with your card's real name and run the **preview** command first (this changes nothing):
 
 ```sh
 .venv/bin/python tenaf.py install --card "/Volumes/Untitled"
+```
+
+3. Check the printed card name, size, mode, and activation flag. When everything looks right, run the install command with `--apply`:
+
+```sh
 .venv/bin/python tenaf.py install --card "/Volumes/Untitled" --apply
 ```
 
-기존 시작 구성이 있으면 쓰기를 중단합니다. [백업 후 교체](docs/INSTALL.ko.md#기존-카드-교체와-복원)를 참고하세요. 정상 완료 시 읽기 전용으로 다시 마운트해 파일을 대조하고 카드를 추출합니다.
+What the installer does for you:
+- Leaves your photos (`DCIM/`) completely untouched.
+- **Stops safely** if the card already has an older GRKit or script setup. If you want to back up and replace that old setup (no merging of old modules/recipes), run with `--replace --apply`. Your old setup is backed up both to `~/TENAF-backups/` on your Mac and to a folder like `AF13B001/BEFORE` on the card—**write down the printed backup ID**.
+- Remounts the card **read-only**, verifies every file, and **safely ejects** it automatically. **Wait for the completion message before unplugging the card.**
 
-| 목적 | 선택 |
+---
+
+### Step 4: Turn On Your Camera
+
+#### If this is your first-time activation (`--enable-scripts`) — *once per camera*
+
+1. **Double-check that there is NO firmware `.bin` file in the top-level folder of the SD card.** *(Keep the `.BIN` files inside `SCRIPT/GRKIT/`—those are part of the app.)*
+2. With your camera **turned off**, insert the SD card.
+3. **Hold down the `MENU` button** while pressing the **Power** button.
+4. Wait until the screen displays **Mode Set Command → Script Enable → Complete** and the camera turns itself off automatically.
+5. From now on, power the camera on **normally (without holding `MENU`)**. *(After activation finishes, you may optionally remove the two top-level files `00078560.636` and `DEVELOP.MOD`, keeping `SCRIPT/` and `GRKIT/`.)*
+
+> [!CAUTION]
+> If a firmware update confirmation screen ever appears, **do not confirm it**. If an official firmware update has already started, do not touch the power button or battery—follow Ricoh's official instructions.
+
+#### If SD scripts are already enabled (and every normal boot afterward)
+
+1. Insert the SD card and turn the camera on **normally (do not hold `MENU`)**.
+2. Wait a few seconds after power-on for TENAF to finish loading (the very first startup takes slightly longer).
+
+---
+
+### Step 5: Camera Settings & Everyday Use
+
+Set your GR IV to:
+- **Focus Mode:** `Auto-area AF`
+- **Face/Eye Detection:** `Auto-area AF only`
+- **Aspect Ratio & Focal Length:** `3:2` and `28 mm` (no crop)
+
+#### Switching Modes on the Camera
+
+Open the GRKit menu → **TENAF** and choose:
+- **Async view (`B`)** — Display only. Test this first across landscape, both portrait orientations, side profiles, and empty backgrounds.
+- **Async AF (`M`)** — Display + half-press AF.
+
+#### Reading the Screen
+
+| On-screen color | What it means |
 |---|---|
-| 처음이거나 오검출 확인 | `--mode B` · 비동기 표시 |
-| 반셔터에 표시 위치 적용 | `--mode M` · 비동기 AF |
-| 본체의 SD 스크립트가 꺼져 있음 | `prepare`에 `--enable-scripts` 추가, 카드 루트에 펌웨어 `.bin`이 없어야 함 |
-| 이미 활성화된 카메라, 두 번째 카드 | 활성화 옵션 없이 평소처럼 전원 켜기 |
+| **Cyan box** | Eye *(highest priority)* |
+| **Yellow box** | Face |
+| **Purple box** | Torso |
+| **Green bar** *(at half-press in Mode `M`)* | Metering center matched the tracked box *(zoom in during playback to check real sharpness)* |
 
-카메라는 **자동 영역 AF**, 얼굴/눈 검출 **자동 영역 AF만**, 3:2와 28 mm에서 확인하세요. 전원이 켜진 직후에는 로딩을 기다립니다. 대기 탐색 5Hz, 추적 10Hz는 목표치입니다.
+- In **Mode `M`**, half-pressing locks onto the last valid tracked box. If a box mistakenly appears on an empty background, release the half-press and reacquire.
+- If the camera becomes unusually warm or sluggish, turn it off and stop using TENAF.
 
-## 결과를 읽는 법
+---
 
-같은 장면에서 단독 탐색 결과를 비교했습니다. 아래 수치는 렌즈의 실제 합초율이 아닙니다.
+## Quick Option Cheat Sheet
 
-| 조건 | SD 12 | SD 13 |
-|---|---:|---:|
-| 개인 평가 사진에서 대상 영역 일치 | 500 / 1,000 | 510 / 1,000 |
-| Open Images 얼굴 적중 | 256 / 600 | 290 / 600 |
-| 가려진 얼굴 적중 | 79 / 206 | 95 / 206 |
-| 가까운 눈 적중 추정 | 411 / 1,212 | 525 / 1,212 |
-| 사람 없음 검수 사진의 오검출 · 낮을수록 좋음 | 92 / 2,000 | 119 / 2,000 |
+| Goal | What to run |
+|---|---|
+| First time on this camera *(start safely)* | `prepare ... --enable-scripts --mode B` |
+| Already enabled — display-only testing | `prepare ... --mode B` |
+| Already enabled — AI autofocus on half-press | `prepare ... --mode M` |
+| Replace an existing GRKit/script card *(with backup)* | `install --card "/Volumes/..." --replace --apply` |
+| Undo a replacement on the same card | `restore --card "/Volumes/..." --backup AF13B001 --apply` |
 
-학습에는 개인 사진과 공개 자료를 사용했습니다. [가중치](weights/sd13.npz)에는 신경망 파라미터와 정규화 통계가 있습니다. 개인 사진, 개별 주석, 카메라별 상태 파일이나 백업은 공개하지 않습니다.
+---
 
-## 개발과 출처
+## Undoing Changes & Troubleshooting
 
-- [GRKit에 적용하는 변경](src/grkit.patch), [AF 실행 소스](src/runtime), [TENAF 모듈](src/TENAF)
-- [알려진 파일 해시](reference.json), [정수 가중치 재생성](tools/export_weights.py), [검증과 한계](docs/MODEL.md)
-- [GNU AGPL v3만 적용](LICENSE) · [변경 및 권리 고지](NOTICE.md)
+- **Just want normal camera behavior?** Turn **TENAF → Off** in the GRKit menu, or simply switch back to a regular SD card.
+- **Want to restore a card you replaced?** Preview first, then restore using the exact backup ID printed during install (for example `AF13B001`):
 
-RICOH IMAGING 및 GRKit 원저자와 독립적으로 개발한 프로젝트입니다. 공식 배포판이나 공식 지원 제품이 아닙니다.
+  ```sh
+  .venv/bin/python tenaf.py restore --card "/Volumes/Untitled" --backup AF13B001
+  .venv/bin/python tenaf.py restore --card "/Volumes/Untitled" --backup AF13B001 --apply
+  ```
+
+- **Camera won't boot normally?** First verify no official firmware update is running. Once the camera is completely off, remove the SD card and turn the camera on without a card. Never force the lens. See the [GRKit recovery guide](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.md).
+- **Want to turn off the camera's SD script setting completely?** Follow [GRKit's removal instructions](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/INSTALLATION-GR4.md#remove-grkit) (always make sure no firmware `.bin` file is at the card root before any `MENU` boot).
+
+---
+
+## Further Reading & License
+
+- **[TECHNICAL_DETAILS.md](TECHNICAL_DETAILS.md)** — Runtime architecture, GRKit hooks, 4-stage neural network pipeline, benchmarks, reproducible build verification, and regression tests
+- **[docs/INSTALL.en.md](docs/INSTALL.en.md)** ([한국어](docs/INSTALL.ko.md)) — Detailed installation, offline/pinned builds, manual SD copy, and recovery
+- **[docs/MODEL.md](docs/MODEL.md)** — Complete benchmark tables, datasets, and model limitations
+- **[NOTICE.md](NOTICE.md)** & **[LICENSE](LICENSE)** — Licensed under **GNU AGPL v3 only**
+
+*This project is developed independently of RICOH IMAGING and the GRKit authors. It is not an official release or officially supported product.*

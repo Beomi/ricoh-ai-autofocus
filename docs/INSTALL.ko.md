@@ -1,6 +1,6 @@
 # GR IV 1.21에 SD 13 설치하기
 
-[홈](../README.md) · [English](INSTALL.en.md) · [측정 결과](MODEL.md) · [복구](#정상-부팅이-되지-않을-때)
+[한국어 README](../README.ko.md) · [English README](../README.md) · [English Setup](INSTALL.en.md) · [기술 상세](../TECHNICAL_DETAILS.md) · [측정 결과](MODEL.md) · [복구](#정상-부팅이-되지-않을-때)
 
 일반 GR IV의 **공식 펌웨어 1.21**만 대상으로 합니다. GR IV HDF, Monochrome, 다른 버전에는 적용하지 마세요. 원본 [GRKit v1.8.2 지원표](https://github.com/ahonn/GRKit/blob/v1.8.2/README.ko.md)는 1.21을 지원 목록에 넣었지만 실기 확인란에는 1.11과 1.20만 적었습니다. 같은 버전의 [설치 문서](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/INSTALLATION-GR4.ko.md) 첫 줄도 1.11이라고 적혀 있습니다. 여기서 사용하는 공식 GR IV ZIP의 릴리스 명세와 서명 검증 결과에는 1.21이 포함됩니다. SD 13은 별도 실험판입니다.
 
