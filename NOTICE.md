@@ -24,3 +24,7 @@ The weights are for finding focus targets. No rights to any photographs or exter
 - Evaluation references: BioID, AFLW2000-3D, OTB, and Apple Vision.
 
 External datasets, annotations, third-party software and evaluation images retain their own terms. No dataset is bundled or relicensed here. This notice does not establish permission for downstream uses of third-party material.
+
+## Browser build
+
+The web installer (2026-12-31) adds a browser interface and a WebAssembly build pipeline. [Source and build instructions](https://github.com/Beomi/ricoh-ai-autofocus/tree/main/web) include the browser adapter and changes to the pinned [GRKit source](https://github.com/ahonn/GRKit/tree/f34203141ef80125922cd2d178f1340538736990). The browser assembles intermediate sources with [LLVM MC and LLD 19.1.7](https://github.com/llvm/llvm-project/tree/llvmorg-19.1.7), built with [Emscripten 4.0.15](https://github.com/emscripten-core/emscripten/tree/4.0.15). The non-executable linker version comment is normalized for compatibility with the tested Zig toolchain. GRKit runtime artwork includes Roboto Condensed under SIL OFL 1.1. The site includes [third-party licenses](https://beomi.github.io/ricoh-ai-autofocus/ThirdParty.txt) and the [AGPL license](https://beomi.github.io/ricoh-ai-autofocus/LICENSE.txt).

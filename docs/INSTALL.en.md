@@ -1,5 +1,7 @@
 # AI Autofocus installation and recovery
 
+Use the [Chrome installer](https://beomi.github.io/ricoh-ai-autofocus/?lang=en) with the official 1.21 ZIP or BIN for a local browser build. See the [browser instructions](../README.md#install-in-desktop-chrome). The commands below are for the Mac CLI.
+
 [English README](../README.md) · [한국어 README](../README.ko.md) · [한국어 설치](INSTALL.ko.md) · [Technical Details](../TECHNICAL_DETAILS.md) · [Model & limitations](MODEL.md) · [Licensing](../NOTICE.md)
 
 **Only for a regular RICOH GR IV already running official firmware 1.21.** No HDF or Monochrome claim. The [upstream support table](https://github.com/ahonn/GRKit/blob/v1.8.2/README.md#supported-cameras) lists 1.21 as supported, separately from cameras tested on hardware. The [GR IV installation document](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/INSTALLATION-GR4.md) still says 1.11 at the top. The official GR IV v1.8.2 archive and its verified manifest include 1.21. This extension is an independent, experimental build.

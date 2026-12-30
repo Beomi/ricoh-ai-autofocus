@@ -20,12 +20,22 @@ Even before you half-press the shutter, it tracks people in the frame and highli
 > - **Standard RICOH GR IV on official firmware `1.21` only.** Do not use this on GR IV HDF, Monochrome, or any other firmware version.
 > - **Experimental build:** Local builds, simulated metering, and card verification have been completed, but real-world focus hit rate, heat, and long-term camera stability are not yet field-verified. False tracking boxes can appear on empty backgrounds (and in Mode `M` may focus there). **Always test on a spare SD card in Mode `B` first** before any important shoot.
 > - **One-time camera setting:** This installation never flashes firmware; it loads from the SD card into RAM at boot. However, enabling SD scripts for the first time turns on a **camera setting that stays enabled even after you remove the card** (you can turn it off anytime using GRKit's removal steps).
-> - **Why you build locally on your Mac:** Because of [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html) and [GRKit's license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md), this repository does not distribute firmware files, prebuilt binaries, or ready-to-copy SD card ZIPs. The helper script builds a verified package locally on your Mac using your own authorized copy of official `1.21` firmware (read-only—never uploaded and never copied to your SD card). Do **not** copy just `TENAF.GRM` or the model weight file (`.npz`) onto a stock GRKit card, and do not mix existing GRKit modules or recipes with this package.
+> - **Why you build locally:** Because of [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html) and [GRKit's license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md), this repository does not distribute firmware files, prebuilt camera binaries, or ready-to-copy SD card ZIPs. Chrome or the Mac helper builds a verified package locally using your own authorized copy of official `1.21` firmware (read-only—never uploaded and never copied to your SD card). Do **not** copy just `TENAF.GRM` or the model weight file (`.npz`) onto a stock GRKit card, and do not mix existing GRKit modules or recipes with this package.
 > - Check your rights under [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html), [GRKit's terms](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md), and the [GRKit recovery guide](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.md) before proceeding.
 
 ---
 
-## What You Need
+## Install in desktop Chrome
+
+[**Open the SD card installer**](https://beomi.github.io/ricoh-ai-autofocus/?lang=en) · [How the browser build works](web/README.md)
+
+1. On your computer, select the official GR IV **1.21** ZIP or `fwdc248b.bin`. Chrome builds the files locally with WebAssembly. You can also choose an existing `out/SD_ROOT` or the verified AI Autofocus ZIP.
+2. Start with **B**. Leave first use on only if the camera needs SD script activation. Back up a spare exFAT card initialized by the camera. Allow at least 32 MB free.
+3. Click **Choose SD card & install**, select the card root containing `DCIM`, and grant write access. Chrome verifies the files after writing. Safely eject in your OS and follow Step 4 below.
+
+Chrome cannot confirm the physical device, available space or format, remount or eject the card. Existing setups and root-level `.bin` files stop installation. Use the Mac CLI below for backups, replacement or recovery.
+
+## What You Need for the Mac CLI
 
 1. A **standard RICOH GR IV** running official firmware **1.21**, with a **charged battery**
 2. A **spare SD card** already formatted as **exFAT** (back up any photos or settings first—this tool never formats cards) and an SD card reader

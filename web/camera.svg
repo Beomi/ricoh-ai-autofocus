@@ -1,0 +1,81 @@
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GR IV">
+<defs>
+  <linearGradient id="metal" x2="0.2" y2="1">
+    <stop stop-color="#737778"/><stop offset=".018" stop-color="#393d3e"/><stop offset=".1" stop-color="#303335"/><stop offset=".55" stop-color="#1a1c1e"/><stop offset=".97" stop-color="#101112"/><stop offset="1" stop-color="#050505"/>
+  </linearGradient>
+  <linearGradient id="grip">
+    <stop stop-color="#111214"/><stop offset=".09" stop-color="#242729"/><stop offset=".34" stop-color="#383b3b"/><stop offset=".56" stop-color="#292b2c"/><stop offset=".9" stop-color="#0e0f10"/><stop offset="1" stop-color="#222426"/>
+  </linearGradient>
+  <linearGradient id="ring" x1=".1" y1="0" x2=".8" y2="1">
+    <stop stop-color="#b7bcbb"/><stop offset=".14" stop-color="#62676a"/><stop offset=".35" stop-color="#292d30"/><stop offset=".57" stop-color="#121415"/><stop offset=".81" stop-color="#444849"/><stop offset="1" stop-color="#17191b"/>
+  </linearGradient>
+  <radialGradient id="glass" cx=".37" cy=".28" r=".76">
+    <stop stop-color="#324449"/><stop offset=".29" stop-color="#172328"/><stop offset=".5" stop-color="#090e16"/><stop offset=".78" stop-color="#030409"/><stop offset=".95" stop-color="#21252e"/><stop offset="1" stop-color="#101317"/>
+  </radialGradient>
+  <radialGradient id="flare">
+    <stop stop-color="#c3fff5" stop-opacity=".8"/><stop offset="1" stop-color="#72eada" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="texture"><feTurbulence baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="12"/></filter>
+  <pattern id="ribs" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#16181a"/><path stroke="#525556" d="M1 0V4"/></pattern>
+  <path id="body" d="M58 83Q58 58 86 58H552Q584 58 584 85V307Q584 334 559 334H79Q57 334 57 313Z"/>
+  <path id="handle" d="M56 150L72 146C106 136 111 103 144 103H186Q204 103 204 125V332H78Q56 332 56 312Z"/>
+  <clipPath id="bodyClip"><use href="#body"/></clipPath>
+  <clipPath id="gripClip"><use href="#handle"/></clipPath>
+  <path id="arc" d="M-83 0A83 83 0 0 1 83 0"/>
+  <path id="arc2" d="M-91 0A91 91 0 0 0 91 0"/>
+</defs>
+<ellipse cx="317" cy="342" rx="266" ry="13" filter="url(#blur)" fill="black"/>
+<g stroke="#08090a" stroke-width="2">
+<rect x="96" y="47" width="67" height="20" rx="7" fill="url(#grip)"/>
+<rect x="177" y="38" width="83" height="28" rx="4" fill="url(#ribs)"/>
+<rect x="177" y="36" width="83" height="5" rx="2" fill="url(#metal)"/>
+<path d="M286 61V46H300V42H360V46H375V61Z" fill="url(#metal)"/>
+<use href="#body" fill="url(#metal)"/>
+</g>
+<use href="#body" fill="none" stroke="#959899" stroke-opacity=".32"/>
+<rect width="640" height="350" filter="url(#texture)" opacity=".16" clip-path="url(#bodyClip)"/>
+<path d="M56 91H581M206 94V332M570 64V325" stroke="black" opacity=".6" fill="none"/>
+<path d="M80 60H562M65 93H578" stroke="#c2c6c7" opacity=".2"/>
+<rect x="80" y="70" width="96" height="23" rx="9" fill="url(#ribs)" stroke="#0a0b0c" stroke-width="3"/>
+<use href="#handle" fill="url(#grip)" stroke="#131517"/>
+<rect width="230" height="345" filter="url(#texture)" opacity=".36" clip-path="url(#gripClip)"/>
+<path d="M59 150C107 141 112 104 143 104H182" stroke="#777" fill="none" opacity=".55"/>
+<g transform="translate(244 114)">
+<circle r="12" fill="#121314" stroke="#444"/><circle r="8" fill="#080b0c" stroke="#060707" stroke-width="3"/><circle r="5" fill="url(#glass)"/><circle cx="-2" cy="-3" r="1.6" fill="#c5d6d5" opacity=".52"/>
+</g>
+<g transform="translate(390 206)">
+<circle cx="-9" cy="9" r="134" fill="#000" opacity=".65" filter="url(#blur)"/>
+<circle r="133" fill="url(#ring)" stroke="#141516" stroke-width="2"/>
+<circle r="129" fill="#232527" stroke="#101213" stroke-width="4"/>
+<circle r="126" fill="#191a1b" stroke="#393c3d"/>
+<circle r="121" stroke="#424547" fill="url(#metal)"/>
+<circle r="117" stroke="#090a0a" stroke-width="5" fill="#121314"/>
+<circle r="112" stroke="url(#ring)" stroke-width="4" fill="url(#metal)"/>
+<circle r="108" stroke="#09090a" stroke-width="5" fill="#17191a"/>
+<circle r="104" stroke="#575a5b" fill="#17191a"/>
+<circle r="99" stroke="#09090a" stroke-width="3" fill="url(#metal)"/>
+<circle r="95" fill="#131517" stroke="#555859"/>
+<g fill="#b5b9ba" font-family="Arial,sans-serif" font-weight="600" text-anchor="middle" font-size="9" letter-spacing="1.6">
+<text><textPath href="#arc" startOffset="50%">GR LENS</textPath></text>
+<text><textPath href="#arc2" startOffset="50%">f=18.3mm  1:2.8</textPath></text>
+</g>
+<circle r="76" fill="#080909" stroke="#37393a"/>
+<circle r="73" fill="url(#ring)" stroke="#151718" stroke-width="4"/>
+<circle r="69" fill="#0c0e10"/>
+<circle r="65" fill="#191a1b" stroke="#030405" stroke-width="5"/>
+<circle r="59" fill="#0a0b0b" stroke="#303233"/>
+<circle r="54" fill="url(#glass)" stroke="#030404" stroke-width="4"/>
+<circle r="43" fill="none" stroke="#425460" stroke-opacity=".4"/>
+<circle r="34" fill="url(#glass)" stroke="#06070d" stroke-width="3"/>
+<circle r="24" fill="#090b14" stroke="#26323c"/>
+<circle r="17" fill="#020304"/>
+<ellipse rx="21" ry="9" transform="translate(-19 -32) rotate(-38)" fill="url(#flare)" opacity=".55"/>
+<ellipse rx="6" ry="4" cx="-14" cy="-17" fill="#acead8" opacity=".34"/>
+<path d="M4 45Q32 43 43 12Q43 40 4 45" fill="#8294ce" opacity=".58"/>
+<circle r="2.7" cx="-9" cy="-12" fill="#d6fbff" opacity=".74"/>
+</g>
+<circle cx="242" cy="277" r="11" fill="url(#metal)" stroke="#060708" stroke-width="2"/>
+<text x="528" y="131" font-family="Arial,sans-serif" font-weight="900" font-size="26" letter-spacing="-1.8" fill="#d6d7d6" transform="skewX(-3)">GR</text>
+<path d="M586 82H590V107H586M55 82H51V107H55" stroke="#474949" stroke-width="4" fill="none"/>
+</svg>
