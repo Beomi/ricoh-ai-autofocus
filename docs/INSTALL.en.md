@@ -1,4 +1,4 @@
-# SD 13 installation and recovery
+# AI Autofocus installation and recovery
 
 [English README](../README.md) · [한국어 README](../README.ko.md) · [한국어 설치](INSTALL.ko.md) · [Technical Details](../TECHNICAL_DETAILS.md) · [Model & limitations](MODEL.md) · [Licensing](../NOTICE.md)
 
@@ -11,7 +11,7 @@
 
 The camera reads an application from SD at boot. TENAF changes the active AF routing in RAM. The normal SD installation never flashes camera firmware. First-time SD script activation changes a **persistent camera setting**. Removing the card does not turn that setting off. No fast-boot firmware is required or installed.
 
-SD 13 requires a modified GRKit core. A stock GRKit install cannot use this AF extension by copying just a GRM or NPZ. The original package is verified before a separate, local build. The custom build is not an official signed GRKit release. The [upstream license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md) explains why a core contains some firmware identification data. This repository distributes source and model weights. It omits the firmware, the activation files and ready-to-run cores.
+AI Autofocus requires a modified GRKit core. A stock GRKit install cannot use this AF extension by copying just a GRM or NPZ. The original package is verified before a separate, local build. The custom build is not an official signed GRKit release. The [upstream license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md) explains why a core contains some firmware identification data. This repository distributes source and model weights. It omits the firmware, the activation files and ready-to-run cores.
 
 ## Prepare on the Mac
 
@@ -42,10 +42,10 @@ Use a charged camera and an existing exFAT SD card. Direct card operations suppo
    .venv/bin/python tenaf.py prepare --firmware "$HOME/Downloads/fwdc248b.bin" --mode M
    ```
 
-   **If you already own the exact SD 13 Mixed ZIP**, you may skip the firmware and compiler steps. Use `python3` for all subsequent commands. Add `--enable-scripts` for first activation. A GitHub source ZIP and a standard GRKit ZIP cannot substitute for the SD 13 bundle.
+   **If you already own the verified prebuilt AI Autofocus package ZIP**, you may skip the firmware and compiler steps. Use `python3` for all subsequent commands. Add `--enable-scripts` for first activation. A GitHub source ZIP and a standard GRKit ZIP cannot substitute for the AI Autofocus bundle.
 
    ```sh
-   python3 tenaf.py prepare --package "$HOME/Downloads/GR-IV-121-SD-13-Mixed.zip" --mode M
+   python3 tenaf.py prepare --package "$HOME/Downloads/ai-autofocus-gr4-121.zip" --mode M
    ```
 
 4. Run `.venv/bin/python tenaf.py check`. The default output is `out/SD_ROOT` with 13 files, or 15 for first activation. Use a new `--out` path for a second build and use it with every related command. The tool checks the latest stable release, then the exact upstream archive, tag commit, official signature in the source workflow, local compatibility checks and all deployed payload hashes. If a newer release appears, review its compatibility. Use `--pinned` to download the tested version directly or supply `--grkit-zip` with the [official v1.8.2 GR IV ZIP](https://github.com/ahonn/GRKit/releases/download/v1.8.2/GRKit-1.8.2-gr4.zip). For an offline build use a local upstream clone with its tag, `--source`, `--grkit-zip`, `--offline`, and the required Rust and Cargo caches.

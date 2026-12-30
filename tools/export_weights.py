@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Reproduce the four SD 13 networks' integer C arrays. Optional, not needed to prepare an SD card."""
+"""Reproduce the four AI Autofocus networks' integer C arrays. Optional, not needed to prepare an SD card."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def emit(stream, name, values, signed=False):
 
 def tensors(archive):
     require(
-        file_sha(archive) == REF["sd13_model_sha256"], "Unexpected SD 13 weight archive"
+        file_sha(archive) == REF["sd13_model_sha256"], "Unexpected AI Autofocus weight archive"
     )
     state = {}
     with np.load(archive, allow_pickle=False) as z:

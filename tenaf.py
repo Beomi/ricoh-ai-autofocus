@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Prepare, inspect and install TENAF SD 13 on a regular GR IV 1.21 SD card."""
+"""Prepare, inspect and install Ricoh AI Autofocus on a regular GR IV 1.21 SD card."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def parser():
         help="local unmodified GR IV 1.21 ZIP or fwdc248b.bin, read only",
     )
     group.add_argument(
-        "--package", type=Path, help="owner-supplied original SD 13 Mixed ZIP"
+        "--package", type=Path, help="owner-supplied prebuilt AI Autofocus package ZIP"
     )
     b.add_argument(
         "--mode",

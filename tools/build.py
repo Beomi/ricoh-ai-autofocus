@@ -82,7 +82,7 @@ def firmware_file(path, work):
 def check_inputs():
     require(
         file_sha(ROOT / "weights/sd13.npz") == REF["sd13_model_sha256"],
-        "The SD 13 model was changed",
+        "The AI Autofocus model was changed",
     )
     for path, h in REF["source_files"].items():
         p = ROOT / path
@@ -206,7 +206,7 @@ def run_build(
         "Official GRKit verification failed",
     )
     print(
-        "Preparing SD 13 locally. The firmware input stays on this computer.",
+        "Preparing AI Autofocus locally. The firmware input stays on this computer.",
         flush=True,
     )
     example = src / "crates/grkit-build/examples/tenaf_inputs.rs"
@@ -329,7 +329,7 @@ def assemble(code, official, mode, activate):
 def from_package(path):
     require(
         path.is_file() and file_sha(path) == REF["sd13_archive_sha256"],
-        "Expected the exact local SD 13 Mixed ZIP, not the GRKit ZIP or repository source ZIP",
+        "Expected the exact local AI Autofocus package ZIP, not the GRKit ZIP or repository source ZIP",
     )
     return from_sd_zip(path, SCRIPTS)
 

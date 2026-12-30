@@ -260,7 +260,7 @@ def install(card, folder, apply=False, allow_replace=False, backup_dir=None):
     prior = inventory(root)
     desired = tree(files)
     print(
-        f"Target: regular GR IV 1.21 · SD 13 · mode {config['mode']} · activation: {config['enable_scripts']}"
+        f"Target: regular GR IV 1.21 · AI Autofocus · mode {config['mode']} · activation: {config['enable_scripts']}"
     )
     print(
         "Write only:",
@@ -326,7 +326,7 @@ def restore(card, name, apply=False, backup_dir=None):
             for k, v in SCRIPTS.items()
             if not k.endswith("/FRESH.TXT")
         ),
-        "The active installation no longer matches SD 13. Use your verified backup manually.",
+        "The active installation no longer matches AI Autofocus. Use your verified backup manually.",
     )
     collision(card.root, any(k in desired for k in ACTIVATION))
     print(

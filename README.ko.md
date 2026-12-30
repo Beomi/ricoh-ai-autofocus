@@ -1,4 +1,4 @@
-# Ricoh AI Autofocus · TENAF SD 13
+# Ricoh AI Autofocus
 
 **일반 RICOH GR IV (공식 펌웨어 1.21)용 실험용 SD 카드 AI 인물 추적 프로젝트**
 
@@ -8,7 +8,7 @@
 
 ## 어떤 기능인가요?
 
-TENAF SD 13은 **본체 펌웨어를 건드리지 않고** SD 카드만으로 **일반 RICOH GR IV (공식 펌웨어 1.21)**에 실시간 AI 인물 추적을 추가해 주는 실험용 프로젝트입니다.
+Ricoh AI Autofocus는 **본체 펌웨어를 건드리지 않고** SD 카드만으로 **일반 RICOH GR IV (공식 펌웨어 1.21)**에 실시간 AI 인물 추적을 추가해 주는 실험용 프로젝트입니다.
 
 반셔터를 누르기 전부터 화면 속 인물을 따라가며 현재 가장 확실하게 잡히는 대상을 **눈 → 얼굴 → 몸통** 순으로 표시해 줍니다.
 
@@ -20,7 +20,7 @@ TENAF SD 13은 **본체 펌웨어를 건드리지 않고** SD 카드만으로 **
 > - **일반 RICOH GR IV · 공식 펌웨어 `1.21` 전용입니다.** GR IV HDF, Monochrome 및 다른 펌웨어 버전에는 절대 사용하지 마세요.
 > - **시험판 안내:** 로컬 빌드, 모의 측거, 카드 파일 대조까지 마친 실험판이며, 실제 촬영에서의 합초율·발열·장시간 안정성은 아직 검증 전입니다. 사람이 없는 배경에도 네모가 뜰 수 있고 `M` 모드에서는 그 위치에 초점을 잡으려 할 수 있습니다. 중요한 촬영 전에는 반드시 **여분 SD 카드**에서 **`B` 모드(표시만)**로 먼저 확인하세요.
 > - **SD 스크립트 활성화 설정:** 이 설치는 본체 펌웨어를 덮어쓰지 않고 전원을 켤 때 SD에서 RAM으로 불러와 실행합니다. 다만 SD 스크립트를 처음 활성화하면 **그 설정은 카드를 빼도 본체에 유지**됩니다. (나중에 GRKit 삭제 절차로 언제든 끌 수 있습니다.)
-> - **Mac에서 직접 빌드하는 이유:** [Ricoh 이용 조건](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html)과 [GRKit 라이선스 고지](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md)에 따라 이 저장소에는 펌웨어, 완성된 실행 파일, SD ZIP을 올리지 않습니다. 대신 도구가 사용자가 적법하게 보유한 공식 `1.21` 파일을 **컴퓨터에서만 읽기 전용으로** 확인해 전용 패키지를 안전하게 만들어 줍니다. 일반 GRKit 카드에 `TENAF.GRM`이나 `sd13.npz`만 복사하면 동작하지 않으며, 기존 GRKit 모듈·레시피와 함께 사용하지 않습니다.
+> - **Mac에서 직접 빌드하는 이유:** [Ricoh 이용 조건](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html)과 [GRKit 라이선스 고지](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md)에 따라 이 저장소에는 펌웨어, 완성된 실행 파일, SD ZIP을 올리지 않습니다. 대신 도구가 사용자가 적법하게 보유한 공식 `1.21` 파일을 **컴퓨터에서만 읽기 전용으로** 확인해 전용 패키지를 안전하게 만들어 줍니다. 일반 GRKit 카드에 `TENAF.GRM`이나 모델 가중치 파일(`.npz`)만 복사하면 동작하지 않으며, 기존 GRKit 모듈·레시피와 함께 사용하지 않습니다.
 > - 진행 전에 [Ricoh 이용 조건](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html), [GRKit 사용 조건](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md), [GRKit 복구 가이드](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.ko.md)를 먼저 확인해 주세요.
 
 ---
@@ -50,7 +50,7 @@ python3 -m venv .venv
 ```
 
 > [!TIP]
-> 본인이 보유한 `GR-IV-121-SD-13-Mixed.zip` 파일이 이미 있다면 컴파일러 설치 없이 `python3`만으로 바로 준비할 수 있습니다. 자세한 방법은 [상세 설치 안내](docs/INSTALL.ko.md#이미-sd-13-zip이-있는-경우)를 참고하세요.
+> 본인이 보유한 AI Autofocus 전용 패키지 ZIP 파일이 이미 있다면 컴파일러 설치 없이 `python3`만으로 바로 준비할 수 있습니다. 자세한 방법은 [상세 설치 안내](docs/INSTALL.ko.md#이미-전용-패키지-zip이-있는-경우)를 참고하세요.
 
 ---
 
@@ -60,7 +60,7 @@ python3 -m venv .venv
 
 아래 명령의 `$HOME/Downloads/fwdc248b.bin`은 실제로 내려받은 `1.21` 파일(`.bin` 또는 공식 `.zip`) 경로에 맞게 바꿔 주세요.
 
-#### 경우 A: 이 카메라에서 GRKit / TENAF를 처음 사용하는 경우
+#### 경우 A: 이 카메라에서 GRKit / AI Autofocus를 처음 사용하는 경우
 
 본체의 SD 스크립트를 켜기 위한 활성화 파일을 포함하고, 먼저 안전하게 화면 표시만 보는 **`B` 모드**로 준비합니다.
 
@@ -169,7 +169,7 @@ GRKit 메뉴 → **TENAF**에서 언제든 모드를 바꿀 수 있습니다.
 
 ## 되돌리기 및 문제 해결
 
-- **잠시 TENAF 없이 촬영하고 싶을 때:** GRKit 메뉴에서 **TENAF → 꺼짐**으로 바꾸거나, 일반 SD 카드로 교체하면 바로 순정 상태로 사용할 수 있습니다.
+- **잠시 AI Autofocus 없이 촬영하고 싶을 때:** GRKit 메뉴에서 **TENAF → 꺼짐**으로 바꾸거나, 일반 SD 카드로 교체하면 바로 순정 상태로 사용할 수 있습니다.
 - **교체한 SD 카드를 이전 상태로 되돌릴 때:** 설치 시 메모한 백업 ID(예: `AF13B001`)로 먼저 미리보기를 확인한 뒤 복원합니다.
 
   ```sh
@@ -185,7 +185,7 @@ GRKit 메뉴 → **TENAF**에서 언제든 모드를 바꿀 수 있습니다.
 ## 더 알아보기 및 라이선스
 
 - **[TECHNICAL_DETAILS.md](TECHNICAL_DETAILS.md)** — 실행 아키텍처, GRKit 훅 구조, 4단계 신경망 파이프라인, 벤치마크 요약, 빌드 해시 검증, 회귀 테스트
-- **[docs/INSTALL.ko.md](docs/INSTALL.ko.md)** ([English](docs/INSTALL.en.md)) — 오프라인·고정 버전 빌드, 기존 SD 13 ZIP 사용, 수동 복사, 상세 복구 안내
+- **[docs/INSTALL.ko.md](docs/INSTALL.ko.md)** ([English](docs/INSTALL.en.md)) — 오프라인·고정 버전 빌드, 기존 패키지 ZIP 사용, 수동 복사, 상세 복구 안내
 - **[docs/MODEL.md](docs/MODEL.md)** — 모델 동작, 평가 결과 및 한계
 - **[NOTICE.md](NOTICE.md)** · **[LICENSE](LICENSE)** — **GNU AGPL v3만 적용**
 

@@ -46,7 +46,7 @@ def fetch(url, dst, limit):
             "--max-filesize",
             str(limit),
             "--user-agent",
-            "TENAF-SD13/1",
+            "Ricoh-AI-Autofocus/1",
             "--output",
             str(dst),
             "--",

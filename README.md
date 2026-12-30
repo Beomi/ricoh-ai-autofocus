@@ -1,4 +1,4 @@
-# Ricoh AI Autofocus · TENAF SD 13
+# Ricoh AI Autofocus
 
 **Experimental SD-card AI subject tracking for the standard RICOH GR IV (official firmware 1.21)**
 
@@ -8,7 +8,7 @@
 
 ## What It Does
 
-TENAF SD 13 adds real-time AI person tracking to your **standard RICOH GR IV (firmware 1.21)** directly from an SD card—**without flashing your camera's firmware**.
+Ricoh AI Autofocus adds real-time AI person tracking to your **standard RICOH GR IV (firmware 1.21)** directly from an SD card—**without flashing your camera's firmware**.
 
 Even before you half-press the shutter, it tracks people in the frame and highlights the most reliable target it can see (**Eye → Face → Torso**):
 
@@ -20,7 +20,7 @@ Even before you half-press the shutter, it tracks people in the frame and highli
 > - **Standard RICOH GR IV on official firmware `1.21` only.** Do not use this on GR IV HDF, Monochrome, or any other firmware version.
 > - **Experimental build:** Local builds, simulated metering, and card verification have been completed, but real-world focus hit rate, heat, and long-term camera stability are not yet field-verified. False tracking boxes can appear on empty backgrounds (and in Mode `M` may focus there). **Always test on a spare SD card in Mode `B` first** before any important shoot.
 > - **One-time camera setting:** This installation never flashes firmware; it loads from the SD card into RAM at boot. However, enabling SD scripts for the first time turns on a **camera setting that stays enabled even after you remove the card** (you can turn it off anytime using GRKit's removal steps).
-> - **Why you build locally on your Mac:** Because of [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html) and [GRKit's license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md), this repository does not distribute firmware files, prebuilt binaries, or ready-to-copy SD card ZIPs. The helper script builds a verified package locally on your Mac using your own authorized copy of official `1.21` firmware (read-only—never uploaded and never copied to your SD card). Do **not** copy `TENAF.GRM` or `sd13.npz` onto a stock GRKit card, and do not mix existing GRKit modules or recipes with this package.
+> - **Why you build locally on your Mac:** Because of [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html) and [GRKit's license notice](https://raw.githubusercontent.com/ahonn/GRKit/v1.8.2/resources/LICENSES.md), this repository does not distribute firmware files, prebuilt binaries, or ready-to-copy SD card ZIPs. The helper script builds a verified package locally on your Mac using your own authorized copy of official `1.21` firmware (read-only—never uploaded and never copied to your SD card). Do **not** copy just `TENAF.GRM` or the model weight file (`.npz`) onto a stock GRKit card, and do not mix existing GRKit modules or recipes with this package.
 > - Check your rights under [Ricoh's software terms](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html), [GRKit's terms](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md), and the [GRKit recovery guide](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.md) before proceeding.
 
 ---
@@ -50,7 +50,7 @@ python3 -m venv .venv
 ```
 
 > [!TIP]
-> Already have a local `GR-IV-121-SD-13-Mixed.zip`? You can skip installing Rust/Clang and use `python3` directly—see [Detailed Setup & Recovery](docs/INSTALL.en.md#prepare-on-the-mac).
+> Already have a prebuilt local AI Autofocus package ZIP? You can skip installing Rust/Clang and use `python3` directly—see [Detailed Setup & Recovery](docs/INSTALL.en.md#prepare-on-the-mac).
 
 ---
 
@@ -60,7 +60,7 @@ This step builds and verifies everything inside a local `out/SD_ROOT` folder on 
 
 Replace `$HOME/Downloads/fwdc248b.bin` with the actual path to your downloaded `1.21` firmware file (`.bin` or official `.zip`).
 
-#### Case A: First time using GRKit / TENAF on this camera
+#### Case A: First time using GRKit / AI Autofocus on this camera
 
 Use `--enable-scripts` so the card includes the one-time activation files, and start safely in display-only **Mode `B`**:
 
@@ -124,7 +124,7 @@ What the installer does for you:
 #### If SD scripts are already enabled (and every normal boot afterward)
 
 1. Insert the SD card and turn the camera on **normally (do not hold `MENU`)**.
-2. Wait a few seconds after power-on for TENAF to finish loading (the very first startup takes slightly longer).
+2. Wait a few seconds after power-on for AI Autofocus to finish loading (the very first startup takes slightly longer).
 
 ---
 
@@ -151,7 +151,7 @@ Open the GRKit menu → **TENAF** and choose:
 | **Green bar** *(at half-press in Mode `M`)* | Metering center matched the tracked box *(zoom in during playback to check real sharpness)* |
 
 - In **Mode `M`**, half-pressing locks onto the last valid tracked box. If a box mistakenly appears on an empty background, release the half-press and reacquire.
-- If the camera becomes unusually warm or sluggish, turn it off and stop using TENAF.
+- If the camera becomes unusually warm or sluggish, turn it off and stop using AI Autofocus.
 
 ---
 

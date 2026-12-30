@@ -106,7 +106,7 @@ def verify_payload(files, mode, enable):
     got = manifest(files)
     bad = sorted(k for k in set(got) | set(want) if want.get(k) != got.get(k))
     require(
-        not bad, "Not the verified SD 13 release. Mismatched files: " + ", ".join(bad)
+        not bad, "Not the verified AI Autofocus release. Mismatched files: " + ", ".join(bad)
     )
     require(
         files["SCRIPT/GRKIT/PACKAGE.TXT"] == b"TENAF.GRM\n", "Unexpected module list"
@@ -136,7 +136,7 @@ def inventory(root):
         )
         require(
             item.is_file() and item.stat().st_size <= 2 * 1024**2,
-            "Not a regular SD 13 file",
+            "Not a regular AI Autofocus file",
         )
         out[k] = item.read_bytes()
     return out

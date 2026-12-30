@@ -2,7 +2,7 @@
 
 ## Software and weights
 
-TENAF SD 13 is an independent, modified application based on [GRKit v1.8.2](https://github.com/ahonn/GRKit/tree/f34203141ef80125922cd2d178f1340538736990), copyright © 2026 Yuexun Jiang and contributors. GRKit and this project's software use the [GNU Affero General Public License, version 3 only](LICENSE). This includes the modifications, the build and installation scripts, and the contributor's rights, where applicable, in the SD 13 numerical parameters and generated coefficients. There is no warranty.
+Ricoh AI Autofocus (on-camera module `TENAF`) is an independent, modified application based on [GRKit v1.8.2](https://github.com/ahonn/GRKit/tree/f34203141ef80125922cd2d178f1340538736990), copyright © 2026 Yuexun Jiang and contributors. GRKit and this project's software use the [GNU Affero General Public License, version 3 only](LICENSE). This includes the modifications, the build and installation scripts, and the contributor's rights, where applicable, in the AI Autofocus numerical parameters and generated coefficients. There is no warranty.
 
 Beomi's TENAF changes, published 2026-12-31, add GR IV 1.21 target integration, an in-memory AF job, live-view inference, overlay and metering logic, a module and a local build and card utility. The modified upstream files are identified in [the patch](src/grkit.patch). [New runtime sources](src/runtime), [the module](src/TENAF), [the weights](weights/sd13.npz) and [the local build step](tools/bind_121.rs) accompany them. The upstream source is fetched at the exact revision in [reference.json](reference.json). No upstream repository history is included.
 

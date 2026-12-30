@@ -1,8 +1,8 @@
-# GR IV 1.21에 SD 13 설치하기
+# GR IV 1.21에 AI Autofocus 설치하기
 
 [한국어 README](../README.ko.md) · [English README](../README.md) · [English Setup](INSTALL.en.md) · [기술 상세](../TECHNICAL_DETAILS.md) · [측정 결과](MODEL.md) · [복구](#정상-부팅이-되지-않을-때)
 
-일반 GR IV의 **공식 펌웨어 1.21**만 대상으로 합니다. GR IV HDF, Monochrome, 다른 버전에는 적용하지 마세요. 원본 [GRKit v1.8.2 지원표](https://github.com/ahonn/GRKit/blob/v1.8.2/README.ko.md)는 1.21을 지원 목록에 넣었지만 실기 확인란에는 1.11과 1.20만 적었습니다. 같은 버전의 [설치 문서](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/INSTALLATION-GR4.ko.md) 첫 줄도 1.11이라고 적혀 있습니다. 여기서 사용하는 공식 GR IV ZIP의 릴리스 명세와 서명 검증 결과에는 1.21이 포함됩니다. SD 13은 별도 실험판입니다.
+일반 GR IV의 **공식 펌웨어 1.21**만 대상으로 합니다. GR IV HDF, Monochrome, 다른 버전에는 적용하지 마세요. 원본 [GRKit v1.8.2 지원표](https://github.com/ahonn/GRKit/blob/v1.8.2/README.ko.md)는 1.21을 지원 목록에 넣었지만 실기 확인란에는 1.11과 1.20만 적었습니다. 같은 버전의 [설치 문서](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/INSTALLATION-GR4.ko.md) 첫 줄도 1.11이라고 적혀 있습니다. 여기서 사용하는 공식 GR IV ZIP의 릴리스 명세와 서명 검증 결과에는 1.21이 포함됩니다. AI Autofocus는 별도 실험판입니다.
 
 > [!CAUTION]
 > 중요한 사진과 기존 카드 내용을 컴퓨터에 먼저 백업하세요. 별도 카드를 권합니다. 본체 업데이트 메뉴, 빠른 시작용 펌웨어와 플래싱 도구를 사용하지 않습니다. SD 스크립트 활성화 설정은 본체에 남습니다. 오류가 나면 부팅이 멈출 수 있습니다. [GRKit 조건](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/TERMS.md), [복구 방법](https://github.com/ahonn/GRKit/blob/v1.8.2/resources/RECOVERY.ko.md), [Ricoh 공식 소프트웨어 사용 조건](https://www.ricoh-imaging.co.jp/english/support/digital/gr4_s.html)을 먼저 확인하세요. Ricoh 파일은 복제·수정·역공학·양도에 제한이 있습니다. 이 프로젝트의 소스 공개가 Ricoh 파일 사용 권한을 부여하지 않습니다.
@@ -27,7 +27,7 @@ python3 -m venv .venv
 
 ## 처음 활성화하는 경우
 
-다른 카드에서 GRKit 또는 TENAF를 이미 사용했고 SD 스크립트를 끈 적이 없다면 [활성화된 카메라](#이미-활성화된-카메라)로 이동하세요. 활성화는 본체별로 한 번 합니다.
+다른 카드에서 GRKit 또는 AI Autofocus를 이미 사용했고 SD 스크립트를 끈 적이 없다면 [활성화된 카메라](#이미-활성화된-카메라)로 이동하세요. 활성화는 본체별로 한 번 합니다.
 
 1. 내려받은 1.21 파일 경로를 지정하고 **컴퓨터에서** 아래 명령을 실행하세요. 파일 이름이 다르면 실제 경로로 바꿉니다. 아래는 표시 전용 B입니다.
 
@@ -56,12 +56,12 @@ python3 -m venv .venv
 
 카드에 쓴 후 **MENU를 누르지 말고** 평소처럼 부팅합니다. 최상위에 `SCRIPT/`와 `GRKIT/`만 추가되며 실행에 필요한 파일은 13개입니다. 기존 테스트 카드에서 저장된 개인별 설정은 복사하지 않습니다.
 
-## 이미 SD 13 ZIP이 있는 경우
+## 이미 전용 패키지 ZIP이 있는 경우
 
-본인이 보유한 `GR-IV-121-SD-13-Mixed.zip`을 사용합니다. 이 경로는 Python 표준 라이브러리만 사용하고 컴파일러나 Ricoh 파일을 요구하지 않습니다. GitHub 소스 ZIP이나 원본 GRKit ZIP과는 다른 파일입니다. 완성 ZIP은 이 저장소에 배포하지 않습니다.
+본인이 보유한 AI Autofocus 전용 패키지 ZIP 파일을 사용합니다. 이 경로는 Python 표준 라이브러리만 사용하고 컴파일러나 Ricoh 파일을 요구하지 않습니다. GitHub 소스 ZIP이나 원본 GRKit ZIP과는 다른 파일입니다. 완성 ZIP은 이 저장소에 배포하지 않습니다.
 
 ```sh
-python3 tenaf.py prepare --package "$HOME/Downloads/GR-IV-121-SD-13-Mixed.zip" --mode M
+python3 tenaf.py prepare --package "$HOME/Downloads/ai-autofocus-gr4-121.zip" --mode M
 python3 tenaf.py check
 ```
 

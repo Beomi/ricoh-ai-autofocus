@@ -1,8 +1,8 @@
-# Technical Details — Ricoh AI Autofocus (TENAF SD 13)
+# Technical Details — Ricoh AI Autofocus
 
 [English README](README.md) · [한국어 README](README.ko.md) · [Model & Benchmarks](docs/MODEL.md) · [Install (EN)](docs/INSTALL.en.md) · [설치 안내 (KO)](docs/INSTALL.ko.md) · [Notices & License](NOTICE.md)
 
-This document covers the architecture, on-camera runtime design, neural network pipeline, reproducible build and verification flow, SD card safety mechanisms, benchmarks, and development tests for **TENAF SD 13** on the regular **RICOH GR IV (firmware 1.21)**.
+This document covers the architecture, on-camera runtime design, neural network pipeline, reproducible build and verification flow, SD card safety mechanisms, benchmarks, and development tests for **Ricoh AI Autofocus** (on-camera module `TENAF`) on the regular **RICOH GR IV (firmware 1.21)**.
 
 For step-by-step end-user setup and camera usage instructions, see [README.md](README.md) ([한국어](README.ko.md)).
 
@@ -95,7 +95,7 @@ The setting key stored in `GRKIT/STATE.TXT` is `crc32("TENAF.MODE") % 1_000_000_
 
 ## 3. Neural Network Pipeline and Weights
 
-SD 13 is a target-localization pipeline operating purely on live-view luminance (Y) frames (it does not perform identity recognition).
+AI Autofocus uses a target-localization pipeline operating purely on live-view luminance (Y) frames (it does not perform identity recognition).
 
 ### 3.1 Four-Stage Inference Cascade
 
@@ -127,11 +127,11 @@ python3 -m venv .verify
 
 ## 4. Benchmarks and Pre-Release Verification
 
-### 4.1 Standalone Search Evaluation (SD 13)
+### 4.1 Standalone Search Evaluation
 
 The table below shows standalone search output (3rd pass of three repeated inputs; false positives counted if a box appeared on any of the three passes). **These numbers measure detection alignment, not optical lens focus hit rate.**
 
-| Evaluation Condition | SD 13 |
+| Evaluation Condition | AI Autofocus |
 |---|---:|
 | Private eval photos — target region match | 510 / 1,000 |
 | Open Images — face hit | 290 / 600 |
@@ -176,7 +176,7 @@ Because `tenaf.py prepare` verifies every compiled output byte against [`referen
 | Option / Subcommand | Purpose |
 |---|---|
 | `prepare --firmware <path>` | Build from local `fwdc248b.bin` or official GR IV 1.21 ZIP (read-only) |
-| `prepare --package <path>` | Stage from an owner-supplied `GR-IV-121-SD-13-Mixed.zip` (Python stdlib only; no compiler or firmware needed) |
+| `prepare --package <path>` | Stage from an owner-supplied prebuilt AI Autofocus package ZIP (Python stdlib only; no compiler or firmware needed) |
 | `prepare --mode B\|M` | Initial mode written to `GRKIT/STATE.TXT` (`B` default) |
 | `prepare --enable-scripts` | Include `00078560.636` and `DEVELOP.MOD` for first-time MENU activation (15 files instead of 13) |
 | `prepare --pinned` | Download pinned `v1.8.2` directly instead of checking GitHub's latest release API |
@@ -195,7 +195,7 @@ Direct card operations (`install`, `verify`, `restore`) enforce strict macOS `di
 - **Root `.bin` guard:** Refuses `--enable-scripts` installation if any `.bin` file exists at the card root (preventing accidental firmware flashing on MENU boot).
 - **Preview-first & dual backup:** Dry-run preview is default; `--apply` writes; `--replace` is required to replace existing configurations. Before replacing, the tool creates both a SHA-256-verified local backup ZIP in `~/TENAF-backups/` and an on-card backup under `AF13B###/BEFORE` with `CONTENTS.JSON` and `DONE.TXT`.
 - **Interrupt rollback & read-only verify:** Handles macOS implicit AppleDouble renames cleanly and rolls back on any mid-swap error. After writing and `os.sync()`, unmounts the partition, remounts **read-only**, re-hashes the entire deployed tree and backup copy, and only then ejects the disk.
-- **Verified restore:** `tenaf.py restore --card ... --backup AF13B### [--apply]` verifies volume UUID, backup manifest, and immutable SD 13 runtime files (allowing mutable post-boot files such as removed `FRESH.TXT` or logs) before restoring the prior state and archiving the current setup.
+- **Verified restore:** `tenaf.py restore --card ... --backup AF13B### [--apply]` verifies volume UUID, backup manifest, and immutable AI Autofocus runtime files (allowing mutable post-boot files such as removed `FRESH.TXT` or logs) before restoring the prior state and archiving the current setup.
 
 ---
 
@@ -205,7 +205,7 @@ Direct card operations (`install`, `verify`, `restore`) enforce strict macOS `di
 .
 ├── tenaf.py                  # Main CLI entry point (prepare / check / install / verify / restore)
 ├── reference.json            # Pinned commit, firmware hash, source hashes, and 12 payload hashes
-├── weights/sd13.npz          # SD 13 neural network weights & BN statistics (164 tensors)
+├── weights/sd13.npz          # AI Autofocus neural network weights & BN statistics (164 tensors)
 ├── src/
 │   ├── grkit.patch           # Patch applied to pinned GRKit v1.8.2 (gr4-1.21 hooks, RAM & UI wiring)
 │   ├── runtime/              # On-camera C/ARM inference, pacing, continuity, overlay & AF routing
