@@ -113,7 +113,7 @@ SD 13 is a target-localization pipeline operating purely on live-view luminance 
 | `eye` | Eye/nose localization & occlusion | 2,695,680 | [`src/runtime/ten_eye.h`](src/runtime/ten_eye.h) |
 | `confirm` | Torso verification | 514,560 | [`src/runtime/ten_confirm.h`](src/runtime/ten_confirm.h) |
 
-- [`weights/sd13.npz`](weights/sd13.npz) holds 164 `float32`/`int64` tensors and BatchNorm statistics (trained on Apple Silicon using MLX). It is **never copied to the SD card**; the C headers embed packed Q10 signed 16-bit weights (`* 1024`) and Q18 `s32` biases (`* 262144`) with BatchNorm fused into Conv weights and checked against `int32` accumulator overflow.
+- [`weights/sd13.npz`](weights/sd13.npz) holds 164 `float32`/`int64` tensors and BatchNorm statistics. It is **never copied to the SD card**; the C headers embed packed Q10 signed 16-bit weights (`* 1024`) and Q18 `s32` biases (`* 262144`) with BatchNorm fused into Conv weights and checked against `int32` accumulator overflow.
 - [`src/runtime/ten_body.h`](src/runtime/ten_body.h) is a legacy build input retained for the earlier torso path.
 - To independently verify that [`weights/sd13.npz`](weights/sd13.npz) reproduces all three generated headers byte-for-byte (optional; not required for building an SD card; tested with Python 3.11, NumPy 2.4.6, PyTorch 2.16.0):
 
@@ -127,19 +127,19 @@ python3 -m venv .verify
 
 ## 4. Benchmarks and Pre-Release Verification
 
-### 4.1 Single-Search Comparison (SD 12 vs SD 13)
+### 4.1 Standalone Search Evaluation (SD 13)
 
-The table below compares standalone search output on identical scenes (3rd pass of three repeated inputs; false positives counted if a box appeared on any of the three passes). **These numbers measure detection alignment, not optical lens focus hit rate.**
+The table below shows standalone search output (3rd pass of three repeated inputs; false positives counted if a box appeared on any of the three passes). **These numbers measure detection alignment, not optical lens focus hit rate.**
 
-| Evaluation Condition | SD 12 | SD 13 |
-|---|---:|---:|
-| Private eval photos — target region match | 500 / 1,000 | 510 / 1,000 |
-| Open Images — face hit | 256 / 600 | 290 / 600 |
-| Open Images — occluded largest face hit | 79 / 206 | 95 / 206 |
-| AFLW2000-3D — closer eye hit estimate | 411 / 1,212 | 525 / 1,212 |
-| No-person audit photos — false positives *(lower is better)* | 92 / 2,000 | 119 / 2,000 |
+| Evaluation Condition | SD 13 |
+|---|---:|
+| Private eval photos — target region match | 510 / 1,000 |
+| Open Images — face hit | 290 / 600 |
+| Open Images — occluded largest face hit | 95 / 206 |
+| AFLW2000-3D — closer eye hit estimate | 525 / 1,212 |
+| No-person audit photos — false positives *(lower is better)* | 119 / 2,000 |
 
-See [docs/MODEL.md](docs/MODEL.md) for the full 9-benchmark table (including WIDER FACE, WFLW, COCO, private control baseline, confidence intervals, and portrait eye-hit trade-offs) and dataset details. Private photos, per-image annotations, and personal camera backups are not published.
+See [docs/MODEL.md](docs/MODEL.md) for the full evaluation breakdown (including WIDER FACE, WFLW, and COCO) and limitations. Private photos, per-image annotations, and personal camera backups are not published.
 
 ### 4.2 Bit-Exactness and Simulation Checks
 
@@ -224,7 +224,7 @@ Direct card operations (`install`, `verify`, `restore`) enforce strict macOS `di
 └── docs/
     ├── INSTALL.en.md         # Detailed English installation, manual copy, offline & recovery guide
     ├── INSTALL.ko.md         # Detailed Korean installation, manual copy, offline & recovery guide
-    └── MODEL.md              # Full model architecture, training sets, 9-benchmark table & limits
+    └── MODEL.md              # Model architecture, standalone evaluation table & limits
 ```
 
 ### Running the Regression Tests

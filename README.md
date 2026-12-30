@@ -186,7 +186,7 @@ Open the GRKit menu → **TENAF** and choose:
 
 - **[TECHNICAL_DETAILS.md](TECHNICAL_DETAILS.md)** — Runtime architecture, GRKit hooks, 4-stage neural network pipeline, benchmarks, reproducible build verification, and regression tests
 - **[docs/INSTALL.en.md](docs/INSTALL.en.md)** ([한국어](docs/INSTALL.ko.md)) — Detailed installation, offline/pinned builds, manual SD copy, and recovery
-- **[docs/MODEL.md](docs/MODEL.md)** — Complete benchmark tables, datasets, and model limitations
+- **[docs/MODEL.md](docs/MODEL.md)** — Model overview, evaluation results, and limitations
 - **[NOTICE.md](NOTICE.md)** & **[LICENSE](LICENSE)** — Licensed under **GNU AGPL v3 only**
 
 *This project is developed independently of RICOH IMAGING and the GRKit authors. It is not an official release or officially supported product.*

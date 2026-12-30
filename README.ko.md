@@ -186,7 +186,7 @@ GRKit 메뉴 → **TENAF**에서 언제든 모드를 바꿀 수 있습니다.
 
 - **[TECHNICAL_DETAILS.md](TECHNICAL_DETAILS.md)** — 실행 아키텍처, GRKit 훅 구조, 4단계 신경망 파이프라인, 벤치마크 요약, 빌드 해시 검증, 회귀 테스트
 - **[docs/INSTALL.ko.md](docs/INSTALL.ko.md)** ([English](docs/INSTALL.en.md)) — 오프라인·고정 버전 빌드, 기존 SD 13 ZIP 사용, 수동 복사, 상세 복구 안내
-- **[docs/MODEL.md](docs/MODEL.md)** — 상세 모델 평가표, 학습 데이터 구성 및 한계
+- **[docs/MODEL.md](docs/MODEL.md)** — 모델 동작, 평가 결과 및 한계
 - **[NOTICE.md](NOTICE.md)** · **[LICENSE](LICENSE)** — **GNU AGPL v3만 적용**
 
 *RICOH IMAGING 및 GRKit 원저자와 독립적으로 개발한 프로젝트입니다. 공식 배포판이나 공식 지원 제품이 아닙니다.*
