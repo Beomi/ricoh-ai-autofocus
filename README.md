@@ -30,7 +30,7 @@ Even before you half-press the shutter, it tracks people in the frame and highli
 [**Open the SD card installer**](https://beomi.github.io/ricoh-ai-autofocus/?lang=en) · [How the browser build works](web/README.md)
 
 1. On your computer, select the official GR IV **1.21** ZIP or `fwdc248b.bin`. Chrome builds the files locally with WebAssembly. You can also choose an existing `out/SD_ROOT` or the verified AI Autofocus ZIP.
-2. Start with **B**. Leave first use on only if the camera needs SD script activation. Back up a spare exFAT card initialized by the camera. Allow at least 32 MB free.
+2. The web installer defaults to **M (half-press AF)**. Choose **B** to test tracking without changing focus. Leave first use on only if the camera needs SD script activation. Back up a spare exFAT card initialized by the camera. Allow at least 32 MB free.
 3. Click **Choose SD card & install**, select the card root containing `DCIM`, and grant write access. Chrome verifies the files after writing. Safely eject in your OS and follow Step 4 below.
 
 Chrome cannot confirm the physical device, available space or format, remount or eject the card. Existing setups and root-level `.bin` files stop installation. Use the Mac CLI below for backups, replacement or recovery.

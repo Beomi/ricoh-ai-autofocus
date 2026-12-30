@@ -36,17 +36,19 @@ try {
     }
   })
   await page.goto('https://localhost/')
+  assert.equal(await page.locator('input[name=mode]:checked').inputValue(), 'M')
+  assert.equal(await page.locator('#afMode').innerText(), 'M')
   const chooser = page.waitForEvent('filechooser')
   await page.locator('#source').click()
   await (await chooser).setFiles(resolve(source))
   await page.waitForFunction(() => document.querySelector('#source.ready') ||
     document.querySelector('#status').textContent, null, { timeout: 120000 })
   assert.ok(await page.locator('#source.ready').count(), await page.locator('#status').innerText())
-  for (const mode of ['B', 'M']) {
+  for (const mode of ['M', 'B']) {
     await page.evaluate(mode => { window.testCard = mode }, mode)
-    if (mode === 'M') {
+    if (mode === 'B') {
       await page.locator('#enable').click()
-      await page.locator('.modes label').last().click()
+      await page.locator('.modes label').first().click()
       await page.locator('#lang').click()
     }
     assert.ok(await page.locator('#install').isDisabled())
@@ -68,7 +70,7 @@ try {
       await walk(await (await navigator.storage.getDirectory()).getDirectoryHandle(window.testCard))
       return result
     })
-    const want = { ...ref.payload, ...(mode === 'B' ? ref.grkit_files : {}) }
+    const want = { ...ref.payload, ...(mode === 'M' ? ref.grkit_files : {}) }
     want['GRKIT/STATE.TXT'] = createHash('sha256').update('55959817\r\n' + (mode === 'B' ? 3 : 4) + '\r\n').digest('hex')
     assert.deepEqual(got, want)
     await page.locator('#another').click()

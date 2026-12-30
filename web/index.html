@@ -37,7 +37,7 @@
     <div class="ticks"></div>
     <img alt="" src="data:image/svg+xml;base64,@CAMERA@">
     <div class="reticle"></div>
-    <div class="readout"><span>AF<span class="dot">·</span><span id="afMode">B</span></span><span>1/250　 F2.8　 ISO 100</span></div>
+    <div class="readout"><span>AF<span class="dot">·</span><span id="afMode">M</span></span><span>1/250　 F2.8　 ISO 100</span></div>
   </div>
 </section>
 <section class="panel">
@@ -59,10 +59,10 @@
     <input type="file" id="file" accept=".bin,.zip" hidden>
     <div class="line"><h3 data-en="Startup mode">시작 모드</h3></div>
     <div class="modes">
-      <label><input type="radio" name="mode" value="B" checked><b>B</b><span data-en="Display only">표시만</span></label>
-      <label><input type="radio" name="mode" value="M"><b>M</b><span data-en="Half-press AF">반셔터 AF</span></label>
+      <label><input type="radio" name="mode" value="B"><b>B</b><span data-en="Display only">표시만</span></label>
+      <label><input type="radio" name="mode" value="M" checked><b>M</b><span data-en="Half-press AF">반셔터 AF</span></label>
     </div>
-    <p id="modeTip" data-en="Try B first. Tracking boxes appear without changing focus.">처음에는 초점을 바꾸지 않는 B 모드를 권장합니다.</p>
+    <p id="modeTip" data-en="Half-press to focus on the tracked target. False detections are possible.">반셔터를 누르면 추적한 위치에 초점을 맞춥니다. 오인식에 주의하세요.</p>
     <label class="activation">
       <span><b data-en="First use on this camera">이 카메라에서 처음 사용</b>
       <small id="activationTip" data-en="Includes two activation files. The SD script setting persists on the camera.">활성화 파일 2개를 포함합니다. SD 스크립트 설정은 본체에 남습니다.</small></span>

@@ -13,7 +13,7 @@ node --test tests/web.test.mjs
 python3 -m http.server --bind 127.0.0.1 -d dist 8000
 ```
 
-Open `http://127.0.0.1:8000/` in desktop Chrome. Only serve `dist/`. To exercise the full build locally with an authorized 1.21 input, install Chrome and run the following. The test intercepts requests locally and substitutes isolated browser storage for the picker. It checks all 15 first-use files, the 13-file M configuration and rejection of reinstallation.
+Open `http://127.0.0.1:8000/` in desktop Chrome. Only serve `dist/`. To exercise the full build locally with an authorized 1.21 input, install Chrome and run the following. The test intercepts requests locally and substitutes isolated browser storage for the picker. It checks the default M mode with all 15 first-use files, the 13-file B configuration and rejection of reinstallation.
 
 ```sh
 npm install --prefix .verify --no-save playwright-core@1.66.1
