@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+id = "TENAF"
+version = 3
+order = 90
+sources = ["module.c"]
+tiles = ["tiles/0.png", "tiles/1.png", "tiles/2.png", "tiles/3.png", "tiles/4.png"]
+
+[[settings]]
+key = "MODE"
+values = 5
+default = 2
+saved = true
+
+[page]
+setting = "MODE"
+off_row = true
+
+[[layers]]
+paint = "tenaf_layer"
+setting = "MODE"
+order = 25
+follow_disp = false
+live_only = true

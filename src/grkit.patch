@@ -1,0 +1,266 @@
+--- a/crates/grkit-build/src/components.rs
++++ b/crates/grkit-build/src/components.rs
+@@ -114,9 +114,13 @@
+ pub fn hooks(target: &Target) -> Result<Vec<Hook>> {
+     let layout = target.layout;
+     let family = target.family;
+-    let hooks = family
+-        .hooks
+-        .iter()
++    let extra: &[HookSpec] = if target.name == "gr4-1.21" {
++        crate::target::gr4::TENAF
++    } else {
++        &[]
++    };
++    let specs = family.hooks.iter().chain(extra.iter());
++    let hooks = specs.clone()
+         .map(|spec| {
+             let mut sites = layout.sites.iter().filter(|site| site.0 == spec.symbol);
+             let &(_, address, stock) = sites
+@@ -138,7 +142,7 @@
+     if let Some((symbol, ..)) = layout
+         .sites
+         .iter()
+-        .find(|site| !family.hooks.iter().any(|spec| spec.symbol == site.0))
++        .find(|site| !specs.clone().any(|spec| spec.symbol == site.0))
+     {
+         bail!(
+             "{} has a site for {symbol}, which is no hook of the {} family",
+--- a/crates/grkit-build/src/target/gr4.rs
++++ b/crates/grkit-build/src/target/gr4.rs
+@@ -26,6 +26,18 @@
+ };
+ 
+ const HOOKS: &[HookSpec] = &join::<{ len(GROUPS) }>(GROUPS);
++
++// Do not attach these to other versions.
++pub const TENAF: &[HookSpec] = &[
++    bl("tenaf_detect", Framing, Focus),
++    bl("tenaf_release", Framing, Focus),
++    bl("tenaf_report", Framing, Focus),
++    b("tenaf_read", Framing, Focus),
++    bl("tenaf_plan", Framing, Focus),
++    bl("tenaf_window", Framing, Focus),
++    bl("tenaf_gate", Framing, Focus),
++    bl("tenaf_select", Framing, Focus),
++];
+ 
+ const GROUPS: &[&[HookSpec]] = &[
+     PROCESSING,
+--- a/crates/grkit-build/src/tests/targets.rs
++++ b/crates/grkit-build/src/tests/targets.rs
+@@ -95,7 +95,16 @@
+             "{}",
+             camera.id
+         );
+-        assert!(layout.sites.len() == target.family.hooks.len());
++        let tenaf: &[&str] = if target.name == "gr4-1.21" {
++            &["tenaf_detect", "tenaf_release", "tenaf_report", "tenaf_read", "tenaf_plan", "tenaf_window", "tenaf_gate", "tenaf_select"]
++        } else {
++            &[]
++        };
++        assert_eq!(layout.sites.len(), target.family.hooks.len() + tenaf.len());
++        let actual = components::hooks(target).expect("all sites must have unique hooks");
++        assert_eq!(actual.len(), layout.sites.len());
++        let expected = target.family.hooks.iter().map(|s| s.symbol).chain(tenaf.iter().copied());
++        assert!(actual.iter().map(|h| h.spec.symbol).eq(expected));
+         // Each extension point has hooks: those of the capabilities, and
+         // those of the module pages, layers, and filters. The flash power
+         // and the flash sync have hooks only on a camera with the flash
+--- a/crates/grkit-core/src/abi/mod.rs
++++ b/crates/grkit-core/src/abi/mod.rs
+@@ -908,6 +908,8 @@
+     /// tuning (u8: bit 0 Low-Light AF, bit 1 AF-C Fast), the lens distance
+     /// in mm, and the entry number.
+     HOST_FOCUS_LOG: 4 + FOCUS_LOG_ENTRY * FOCUS_LOG_ENTRIES;
++    /// TENAF private, zeroed at boot. Header and scratch have separate owners.
++    HOST_TENAF: 30720;
+ });
+ 
+ /// The values of GRKIT_HOST_UPDATE.
+--- a/crates/grkit-core/src/runtime/loader.rs
++++ b/crates/grkit-core/src/runtime/loader.rs
+@@ -999,6 +999,7 @@
+         ":profile_watch".into(),
+         "ppolls = 0".into(),
+         "pperiod = 0".into(),
++        "pv7 = -1".into(),
+         format!("pframes = registry[{}]", HOST_PROCESSING_CALLS / 4),
+     ];
+     // The module names: the bytes up to the first 0.
+@@ -1057,6 +1058,43 @@
+         "int2str ps pframe".into(),
+         "filewriteln pfh ps".into(),
+     ]);
++    lines.push("filewrite pfh 'tenaf1'".into());
++    for field in 1..=20 {
++        let at = crate::abi::HOST_TENAF / 4 + field;
++        lines.extend([
++            format!("pc = registry[{at}]"),
++            "int2str ps pc".into(),
++            "filewrite pfh ' '".into(),
++            "filewrite pfh ps".into(),
++        ]);
++    }
++    lines.push("filewriteln pfh ''".into());
++    lines.push("filewrite pfh 'tenaf6'".into());
++    for field in 21..=66 {
++        let at = crate::abi::HOST_TENAF / 4 + field;
++        lines.extend([
++            format!("pc = registry[{at}]"),
++            "int2str ps pc".into(),
++            "filewrite pfh ' '".into(),
++            "filewrite pfh ps".into(),
++        ]);
++    }
++    lines.push("filewriteln pfh ''".into());
++    lines.push(format!("pc = registry[{}]", crate::abi::HOST_TENAF / 4 + 129));
++    lines.push("if pc = pv7 goto tenaf7_done".into());
++    lines.push("pv7 = pc".into());
++    lines.push("filewrite pfh 'tenaf8'".into());
++    for field in 67..=128 {
++        let at = crate::abi::HOST_TENAF / 4 + field;
++        lines.extend([
++            format!("pc = registry[{at}]"),
++            "int2str ps pc".into(),
++            "filewrite pfh ' '".into(),
++            "filewrite pfh ps".into(),
++        ]);
++    }
++    lines.push("filewriteln pfh ''".into());
++    lines.push(":tenaf7_done".into());
+     let mut slot_lines = |slot: usize, name: Vec<String>| {
+         let at = table + (PROFILE_SLOTS + slot * PROFILE_SLOT_SIZE) / 4;
+         let end = format!("profile_slot{slot}");
+--- a/runtime/abi.h
++++ b/runtime/abi.h
+@@ -7,7 +7,7 @@
+ /* The private header: the start of the registry array. ARM code addresses it
+    through the literal GRKIT_HEADER_REFERENCE, which the installer relocates. */
+ #define GRKIT_HEADER_REFERENCE 0x58012340
+-#define GRKIT_HOST_HEADER_SIZE 10032
++#define GRKIT_HOST_HEADER_SIZE 40752
+ /* The most module pages, layers, and plane filters that the header holds. */
+ #define GRKIT_MODULE_PAGES_MAX 16
+ #define GRKIT_MODULE_PAGE_WORDS 4
+@@ -828,6 +828,9 @@
+    AF, bit 1 AF-C Fast), the lens distance in mm, and the entry number. */
+ #define GRKIT_HOST_FOCUS_LOG 9516
+ #define GRKIT_HOST_FOCUS_LOG_WORDS 129
++/* TENAF private, zeroed at boot. Header and scratch have separate owners. */
++#define GRKIT_HOST_TENAF 10032
++#define GRKIT_HOST_TENAF_WORDS 7680
+ /* Consumer request ticket, 1..2147483647. Zero means no request. */
+ #define GRKIT_PERSIST_REQUEST 0
+ /* Producer publishes this ticket after all payload stores are visible. */
+--- a/runtime/fastboot/backend.c
++++ b/runtime/fastboot/backend.c
+@@ -229,7 +229,7 @@
+    (425 KB) fit, with their pack header and the small files of the start. The
+    fast-boot file must stay below the end of the code region (fast.ld). A file
+    that does not fit reads from the card, as without the cache. */
+-#define CACHE_BYTES (1024U * 1024U)
++#define CACHE_BYTES (640U * 1024U)
+ #define CACHE_FILES 96U
+ #define CACHE_MISSING 32U
+ #define CACHE_LISTINGS 8U
+--- a/runtime/installer.c
++++ b/runtime/installer.c
+@@ -993,7 +993,7 @@
+         icon_sized(a->icon_bases[0] + i * ICON_STRIDE, pixels, 60, 40);
+ }
+ 
+-/* Link the modules and register them in the header. */
++#include "tenaf_register.h"
+ static int write_modules(const struct arrays *a, u32 pixels, u32 code)
+ {
+     u32 base = a->base;
+@@ -1010,6 +1010,7 @@
+     store(base + GRKIT_HOST_MODULE_PAGE_COUNT, module_page_count);
+     for (u32 i = 0; i < module_page_count * GRKIT_MODULE_PAGE_WORDS; ++i) store(base + GRKIT_HOST_MODULE_PAGES + i * 4, module_pages[i]);
+     store(base + GRKIT_HOST_MODULE_LAYER_COUNT, module_layer_count);
++    store(base + GRKIT_HOST_TENAF, tenaf_layer_number());
+     for (u32 i = 0; i < module_layer_count * 4; ++i) store(base + GRKIT_HOST_MODULE_LAYERS + i * 4, module_layers[i]);
+     store(base + GRKIT_HOST_LEGACY_TONE_OWNER, module_legacy_tone_owner);
+     store(base + GRKIT_HOST_INDICATOR_COUNT, module_indicator_count);
+--- a/runtime/services.h
++++ b/runtime/services.h
+@@ -462,7 +462,9 @@
+    text has the languages of the module whose code range holds it, and the
+    core's own callbacks have each language (runtime/ui.h). */
+ #define SERVICES_CALLER (SERVICES_CROP_TIMER + 4U)
+-#define SERVICES_SIZE (SERVICES_CALLER + 4U)
++/* One statically reserved RTOS job in GRKit-owned RAM. */
++#define TA5_JOB_ADDRESS(base) (((base)+SERVICES_CALLER+4U+63U)&~63U)
++#define SERVICES_SIZE (SERVICES_CALLER + 4U + 60U + 6400U)
+ #define SERVICES_WORDS (SERVICES_SIZE / 4U)
+ /* The events (GRKIT_EVENT_*). */
+ #define SERVICE_EVENT_SYSTEM_READY 1U
+--- a/runtime/viewfinder.h
++++ b/runtime/viewfinder.h
+@@ -199,6 +199,9 @@
+     if((l[2]&MODULE_LAYER_FULL_DISP) && native_display()!=DISPLAY_FULL) return 0;
+     return l[1]==NO_SETTING ? 1 : setting_value(h,l[1]);
+ }
++#if defined(GRKIT_TARGET_GR4_121) && defined(__arm__)
++#include "tenaf.h"
++#endif
+ /* Paint module layer i with `value`, which is not 0. A host test maps the
+    function address. */
+ #ifndef MODULE_PAINT
+@@ -207,6 +210,9 @@
+ static GRKIT_ICON_COMPACT void module_paint(volatile u32 *h,u32 i,const Surface *surface,u32 value) {
+     u32 start=profile_begin(h);
+     MODULE_PAINT(MODULE_LAYER(h,i)[0],surface,value);
++#if defined(GRKIT_TARGET_GR4_121) && defined(__arm__)
++    if(h[GRKIT_HOST_TENAF/4]==i+1U) ten_draw(h,surface,value);
++#endif
+     profile_end_module(h,start,MODULE_LAYER(h,i)[0],GRKIT_PROFILE_PAINT);
+ }
+ /* Photo area {left,top,right,bottom} on the 720x480 canvas: native 3:2, then
+@@ -391,6 +397,9 @@
+             idle=0;
+             redraw=redraw || overlay_active(h);
+         }
++#if defined(GRKIT_TARGET_GR4_121) && defined(__arm__)
++        redraw=tn_redraw_due(h) || redraw;
++#endif
+         if(redraw) FRAMING_INVALIDATE(h[GRKIT_HOST_FRAME_CANVAS/4]);
+     } else idle=0;
+     h[GRKIT_HOST_FRAME_NATIVE/4]=native|idle<<8;
+@@ -400,6 +409,9 @@
+ }
+ static GRKIT_ICON_COMPACT void viewfinder_leave(volatile u32 *h,u32 controller) {
+     if(h[GRKIT_HOST_FRAME_OWNER/4]!=controller) return;
++#if defined(GRKIT_TARGET_GR4_121) && defined(__arm__)
++    tn_deactivate(tn_state(h));
++#endif
+     h[GRKIT_HOST_FRAME_OWNER/4]=0;
+     h[GRKIT_HOST_FRAME_CANVAS/4]=0;
+     h[GRKIT_HOST_FRAME_BITMAP/4]=0;
+@@ -874,6 +886,9 @@
+     Surface surface;
+     if(canvas && canvas==preview_canvas(h)) { preview_paint(h,canvas,bitmap); return; }
+     if(canvas!=h[GRKIT_HOST_FRAME_CANVAS/4] || !owner) return;
++#if defined(GRKIT_TARGET_GR4_121) && defined(__arm__)
++    tn_state(h)->press.paint=0;
++#endif
+     if(!overlay_active(h)) { h[GRKIT_HOST_FRAME_BITMAP/4]=0; return; }
+     h[GRKIT_HOST_FRAME_BITMAP/4]=bitmap;
+     /* The LCD still canvas is registered in native slot zero. Unsupported
+@@ -938,6 +953,15 @@
+         return;
+     }
+     if(canvas!=h[GRKIT_HOST_FRAME_CANVAS/4] || !owner) return;
++#if defined(GRKIT_TARGET_GR4_121) && defined(__arm__)
++    if(tn_state(h)->press.paint && h[GRKIT_HOST_FRAME_BITMAP/4]==bitmap && WORD(owner,4)==canvas) {
++        full=canvas_bitmap(canvas,bitmap);
++        if(full) {
++            surface.data=full;surface.stride=HALF(bitmap,0x18);surface.area=0;surface.box=photo_boxes[0];
++            t7_after(h,&surface);
++        }
++    }
++#endif
+     badge=crop_badge_shown(h);
+     if(badge>=GRKIT_LABEL_COUNT) return;
+     full=WORD(owner,4)==canvas ? canvas_bitmap(canvas,bitmap) : 0;
