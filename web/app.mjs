@@ -49,7 +49,7 @@ function update() {
   $('sourceName').textContent = files ? sourceLabel : t('펌웨어 1.21 선택', 'Choose firmware 1.21')
   $('sourceInfo').textContent = files
     ? t('SHA-256 검증 완료', 'SHA-256 verified') + ' · ' + ($('enable').checked ? 15 : 13) + t('개 파일', ' files')
-    : t('공식 ZIP 또는 fwdc248b.bin · 크롬에서 자동 빌드', 'Official ZIP or fwdc248b.bin · Builds in Chrome')
+    : t('공식 ZIP이나 fwdc248b.bin을 끌어놓아도 됩니다.', 'Drop the official ZIP or fwdc248b.bin here')
   $('afMode').textContent = mode()
   $('modeTip').textContent = mode() === 'B'
     ? t('처음에는 초점을 바꾸지 않는 B 모드를 권장합니다.', 'Try B first. Tracking boxes appear without changing focus.')
@@ -71,7 +71,8 @@ function translate() {
     $(id).href = $(id).href.replace(/(\.(?:ko|en))?\.md$/, english ? (id === 'guide' ? '.en.md' : '.md') : '.ko.md')
   }
   $('how').href = $('guide').href
-  $('lang').textContent = english ? '한국어' : 'EN'
+  $('language').textContent = english ? '한국어' : 'EN'
+  $('theme').setAttribute('aria-label', t('다크 모드', 'Dark mode'))
   update()
 }
 function progress(text, percent) {
@@ -129,6 +130,16 @@ async function prepare(input, type) {
   await plan(next, ref, 'B', true)
   files = next
   sourceLabel = type === 'local' ? 'TENAF · GR IV 1.21' : input.name
+}
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  $('theme').setAttribute('aria-pressed', String(dark))
+  $('theme').querySelector('use').setAttribute('href', dark ? '#sun' : '#moon')
+}
+try { setTheme(localStorage.getItem('tenaf-theme') === 'dark') } catch { setTheme(false) }
+$('theme').onclick = () => {
+  setTheme(document.documentElement.dataset.theme !== 'dark')
+  try { localStorage.setItem('tenaf-theme', document.documentElement.dataset.theme) } catch {}
 }
 $('help').onclick = () => $('instructions').showModal()
 $('lang').onclick = () => { english = !english; translate() }
