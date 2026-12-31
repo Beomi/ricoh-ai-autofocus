@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-40X/CjnvLWfR3O0tqSaIOxonaCqvdOsGpu6DDzdoA6k=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-b0Rl3Z48RCXTX3fCO6KKFQsBYhw8MyJ3/LyAKkgTlFw=' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <title>Ricoh AI Autofocus · GR IV</title>
@@ -311,6 +311,52 @@ dialog a,#another {font-size:14px;color:var(--blue)}
 @media(prefers-reduced-motion:reduce) {
   *,*::after {transition:none!important}
 }
+
+/* The camera instructions are shown only after the card passes read-back. */
+main:has(#success:not([hidden])) {row-gap:28px}
+main:has(#success:not([hidden])) .hero :is(.finder,p),
+.panel:has(#another:not([hidden])) .privacy {display:none}
+main:has(#success:not([hidden])) h1 {margin-bottom:0}
+#status.good {scroll-margin-top:80px;margin-bottom:12px}
+#status.good::before {content:"✓";font-weight:bold;margin-right:8px}
+#success {
+  grid-column:1/-1;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--paper);
+  box-shadow:var(--shadow);
+  padding:clamp(22px,3vw,38px);
+}
+.boot-heading,.keys,#menuKey {display:flex;align-items:center;gap:12px}
+.boot-heading {justify-content:space-between;flex-wrap:wrap;gap:20px}
+#bootLabel {color:var(--blue);font:600 14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em}
+#bootTitle {margin-top:8px;font-size:clamp(22px,2.4vw,32px);outline:none}
+.keys {color:var(--muted)}
+.keys kbd {
+  padding:10px 16px;border-radius:10px;
+  border:1px solid var(--line);box-shadow:0 3px var(--line);
+  color:var(--ink);font:600 16px var(--mono);background:var(--subtle);
+}
+#menuKey kbd {background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.boot-steps {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));
+  padding:24px 0 0;margin:26px 0 0;gap:24px;
+  border-top:1px solid var(--line);list-style:none;counter-reset:steps;
+}
+.boot-steps li {counter-increment:steps}
+.boot-steps h3 {display:flex;align-items:center;gap:9px;font-size:16px}
+.boot-steps h3::before {
+  content:counter(steps);color:var(--blue);background:var(--wash);
+  font:600 14px/28px var(--mono);text-align:center;width:28px;border-radius:50%;
+}
+#success .boot-steps p {margin:10px 0 0}
+#success .boot-sequence {color:var(--blue);font:600 13px/1.6 var(--mono)}
+#success #bootWarning {background:var(--warning);color:var(--error);margin:24px 0 0;padding:13px 16px;border-radius:12px}
+@media(max-width:900px) {
+  .boot-steps {grid-template-columns:1fr;gap:20px}
+  main:has(#success:not([hidden])) {row-gap:18px}
+  .keys kbd {font-size:14px;padding:8px 12px}
+}
 </style>
 </head>
 <body>
@@ -385,14 +431,35 @@ dialog a,#another {font-size:14px;color:var(--blue)}
     <small class="hint" data-en="Select the card root containing DCIM. Granting write access starts installation.">DCIM이 보이는 카드 최상위 폴더를 선택하세요. 쓰기를 허용하면 설치가 시작됩니다.</small>
   </fieldset>
 
-  <section id="success" hidden>
-    <h3 data-en="Before you start shooting">카메라에서 시작하기</h3>
-    <p data-en="Safely eject in your OS. Insert the card with the camera off and a charged battery.">운영체제에서 카드를 안전하게 꺼내세요. 배터리를 충전하고 전원이 꺼진 카메라에 카드를 넣으세요.</p>
-    <p id="first" data-en="Check there is no .bin at the card root. Hold MENU and power on once. Wait for Script Enable → Complete and automatic shutdown. Never confirm a firmware update.">카드 최상위에 .bin이 없는지 확인한 후 한 번만 MENU를 누른 채 전원을 켜세요. Script Enable → Complete 후 자동으로 꺼질 때까지 기다리세요. 펌웨어 업데이트는 승인하지 마세요.</p>
-    <p data-en="Power on normally without MENU. Use Auto-area AF, Face/Eye detection for Auto-area AF only, 3:2 and 28 mm.">MENU 없이 평소처럼 켜세요. 자동 영역 AF, 얼굴·눈 검출은 자동 영역 AF만, 3:2, 28 mm로 설정하세요.</p>
-    <button class="link" id="another" data-en="Prepare another card">다른 카드 준비</button>
-  </section>
+  <button class="link" id="another" hidden data-en="Prepare another card">다른 카드 준비</button>
   <div class="privacy"><svg><use href="#lock"/></svg><span data-en="Processed locally. No files are uploaded.">모든 파일은 내 컴퓨터에서만 처리됩니다.</span></div>
+</section>
+<section id="success" hidden aria-labelledby="bootTitle">
+  <div class="boot-heading">
+    <div>
+      <div class="eyebrow"><svg><use href="#camera"/></svg><span id="bootLabel"></span></div>
+      <h2 id="bootTitle" tabindex="-1"></h2>
+    </div>
+    <div class="keys" aria-hidden="true"><span id="menuKey"><kbd>MENU</kbd> + </span><kbd>POWER</kbd></div>
+  </div>
+  <ol class="boot-steps">
+    <li>
+      <h3 data-en="Insert the SD card">SD 카드 넣기</h3>
+      <p id="binCheck" data-en="Check that the card root has no .bin file. Keep the files inside SCRIPT/GRKIT/.">카드 최상위에 .bin 파일이 없는지 확인하세요. SCRIPT/GRKIT/ 안의 파일은 그대로 두세요.</p>
+      <p data-en="Safely eject the card on your computer. With a charged battery and the camera off, insert the card.">컴퓨터에서 카드를 안전하게 꺼내세요. 충전된 배터리를 장착하고 전원이 꺼진 카메라에 카드를 넣으세요.</p>
+    </li>
+    <li id="first">
+      <h3 data-en="Enable SD scripts once">SD 스크립트 활성화하기</h3>
+      <p data-en="Hold MENU first, then press the power button. Wait for the sequence below and let the camera turn itself off.">MENU 버튼을 먼저 누른 상태에서 전원 버튼을 누르세요. 아래 문구가 차례로 표시되고 카메라가 스스로 꺼질 때까지 기다리세요.</p>
+      <p class="boot-sequence">Mode Set Command → Script Enable → Complete</p>
+    </li>
+    <li>
+      <h3 data-en="Power on normally">일반 부팅하기</h3>
+      <p id="normalBoot"></p>
+      <p data-en="Set focus to Auto-area AF, Face/Eye Detection to Auto-area AF only, aspect ratio to 3:2 and focal length to 28 mm.">초점은 자동 영역 AF, 얼굴·눈 검출은 자동 영역 AF만, 화면 비율은 3:2, 초점 거리는 28 mm로 설정하세요.</p>
+    </li>
+  </ol>
+  <p id="bootWarning" data-en="Do not confirm a firmware update. If an update has already started, leave the power and battery alone and follow Ricoh’s instructions.">펌웨어 업데이트 확인 화면이 뜨면 승인하지 마세요. 이미 업데이트가 시작됐다면 전원과 배터리를 건드리지 말고 Ricoh 공식 안내를 따르세요.</p>
 </section>
 </main>
 <footer><span data-en="Experimental community project · Unaffiliated with Ricoh and GRKit">비공식 실험 프로젝트 · Ricoh 및 GRKit과 독립적으로 개발되었습니다.</span><nav>
@@ -679,7 +746,7 @@ let english = new URLSearchParams(location.search).get('lang') === 'en'
 let files = null
 let busy = false
 let writing = false
-let installed = 0
+let installed = null
 let sourceLabel = ''
 let message = null
 const t = (ko, en) => english ? en : ko
@@ -707,12 +774,27 @@ function describe(error) {
   const detail = error.detail || (error.cause ? describe(error.cause) : error.name === 'Error' ? '' : error.name)
   return [label, detail].filter(Boolean).join('\n')
 }
+function updateBootGuide() {
+  $('success').hidden = $('another').hidden = !installed
+  if (!installed) return
+  const { firstUse } = installed
+  for (const id of ['menuKey', 'first', 'binCheck', 'bootWarning']) $(id).hidden = !firstUse
+  $('bootLabel').textContent = firstUse
+    ? t('이 카메라에서 최초 1회', 'Once per camera')
+    : t('이미 활성화된 카메라', 'SD scripts already enabled')
+  $('bootTitle').textContent = firstUse
+    ? t('MENU 버튼을 누른 채 전원을 켜세요', 'Hold MENU while powering on')
+    : t('MENU를 누르지 말고 전원만 켜세요', 'Power on without pressing MENU')
+  $('normalBoot').textContent = firstUse
+    ? t('자동으로 꺼진 후 다시 켤 때부터는 MENU 없이 전원 버튼만 누르세요.', 'After automatic shutdown, press only the power button to restart. Use normal power-on from now on.')
+    : t('이미 SD 스크립트가 켜져 있으므로 전원 버튼만 누르고 로딩을 기다리세요.', 'SD scripts are enabled. Press only the power button and wait for loading to finish.')
+}
+
 function update() {
   $('compat').hidden = supported
   $('controls').disabled = !supported || busy
   $('controls').hidden = Boolean(installed)
-  $('success').hidden = !installed
-  $('first').hidden = !$('enable').checked
+  updateBootGuide()
   $('install').disabled = !files || !$('confirm').checked || busy
   $('lang').disabled = busy
   $('activationTip').textContent = $('enable').checked
@@ -731,7 +813,7 @@ function update() {
   $('progress').hidden = !busy
   $('status').classList.toggle('good', !!installed)
   $('status').textContent = installed
-    ? t('설치 완료 · ', 'Installed · ') + installed + t('개 파일 재검증 완료', ' files verified') + ' · ' + mode()
+    ? t('설치 완료 · ', 'Installed · ') + installed.count + t('개 파일 재검증 완료', ' files verified') + ' · ' + installed.mode
     : message ? describe(message) : ''
 }
 function translate() {
@@ -770,7 +852,10 @@ async function task(action) {
     busy = false
     writing = false
     update()
-    if (message || installed) $('status').scrollIntoView({ block: 'nearest' })
+    if (installed) {
+      $('bootTitle').focus({ preventScroll: true })
+      $('status').scrollIntoView({ block: 'start' })
+    } else if (message) $('status').scrollIntoView({ block: 'nearest' })
   }
 }
 async function build(firmware) {
@@ -859,16 +944,20 @@ $('install').onclick = () => task(async () => {
   await navigator.locks.request('tenaf-install', { ifAvailable: true }, async lock => {
     if (!lock) fail('busy')
     writing = true
-    installed = await install(root, files, ref, mode(), $('enable').checked, (stage, path, done, total) => {
+    const firstUse = $('enable').checked
+    const selectedMode = mode()
+    const count = await install(root, files, ref, selectedMode, firstUse, (stage, path, done, total) => {
       const label = stage === 'writing' ? t('기록 중', 'Writing') : t('재검증 중', 'Verifying')
       progress(label + ' · ' + root.name + ' / ' + path, 100 * done / total)
     })
+    installed = { count, firstUse, mode: selectedMode }
   })
 })
 $('another').onclick = () => {
-  installed = 0
+  installed = null
   $('confirm').checked = false
   update()
+  $('confirm').focus()
 }
 window.addEventListener('beforeunload', event => {
   if (writing) {
