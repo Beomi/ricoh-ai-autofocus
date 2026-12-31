@@ -58,10 +58,21 @@ try {
       await page.locator('#lang').click()
     }
     assert.ok(await page.locator('#install').isDisabled())
+    assert.ok(await page.locator('#success').isHidden())
     await page.locator('#confirm').check()
     await page.locator('#install').click()
     await page.waitForFunction(() => document.querySelector('#status').textContent)
     assert.ok(await page.locator('#success').isVisible(), await page.locator('#status').innerText())
+    assert.ok(await page.locator('#bootTitle:focus').count())
+    const firstUse = await page.locator('#enable').isChecked()
+    for (const selector of ['#menuKey', '#first', '#binCheck', '#bootWarning']) {
+      assert.equal(await page.locator(selector).isVisible(), firstUse)
+    }
+    assert.equal(await page.locator('.boot-steps li:visible').count(), firstUse ? 3 : 2)
+    assert.match(await page.locator('#bootTitle').innerText(), firstUse ? /MENU 버튼을 누른 채/ : /without pressing MENU/)
+    await page.locator('#lang').click()
+    assert.match(await page.locator('#bootTitle').innerText(), firstUse ? /Hold MENU/ : /MENU를 누르지 말고/)
+    await page.locator('#lang').click()
     const got = await page.evaluate(async () => {
       const result = {}
       async function walk(dir, path = '') {
@@ -80,10 +91,12 @@ try {
     want['GRKIT/STATE.TXT'] = createHash('sha256').update('55959817\r\n' + (mode === 'B' ? 3 : 4) + '\r\n').digest('hex')
     assert.deepEqual(got, want)
     await page.locator('#another').click()
+    assert.ok(await page.locator('#success').isHidden())
     await page.locator('#confirm').check()
     await page.locator('#install').click()
     await page.waitForFunction(() => document.querySelector('#status').textContent)
     assert.match(await page.locator('#status').innerText(), /기존 설치|Existing setup/)
+    assert.ok(await page.locator('#success').isHidden())
     console.log(mode, Object.keys(got).length, 'verified, reinstall blocked')
   }
   assert.deepEqual(unexpected, [])

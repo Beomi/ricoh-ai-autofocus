@@ -301,3 +301,49 @@ dialog a,#another {font-size:14px;color:var(--blue)}
 @media(prefers-reduced-motion:reduce) {
   *,*::after {transition:none!important}
 }
+
+/* The camera instructions are shown only after the card passes read-back. */
+main:has(#success:not([hidden])) {row-gap:28px}
+main:has(#success:not([hidden])) .hero :is(.finder,p),
+.panel:has(#another:not([hidden])) .privacy {display:none}
+main:has(#success:not([hidden])) h1 {margin-bottom:0}
+#status.good {scroll-margin-top:80px;margin-bottom:12px}
+#status.good::before {content:"✓";font-weight:bold;margin-right:8px}
+#success {
+  grid-column:1/-1;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:var(--paper);
+  box-shadow:var(--shadow);
+  padding:clamp(22px,3vw,38px);
+}
+.boot-heading,.keys,#menuKey {display:flex;align-items:center;gap:12px}
+.boot-heading {justify-content:space-between;flex-wrap:wrap;gap:20px}
+#bootLabel {color:var(--blue);font:600 14px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em}
+#bootTitle {margin-top:8px;font-size:clamp(22px,2.4vw,32px);outline:none}
+.keys {color:var(--muted)}
+.keys kbd {
+  padding:10px 16px;border-radius:10px;
+  border:1px solid var(--line);box-shadow:0 3px var(--line);
+  color:var(--ink);font:600 16px var(--mono);background:var(--subtle);
+}
+#menuKey kbd {background:var(--blue);color:var(--paper);border-color:var(--blue)}
+.boot-steps {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));
+  padding:24px 0 0;margin:26px 0 0;gap:24px;
+  border-top:1px solid var(--line);list-style:none;counter-reset:steps;
+}
+.boot-steps li {counter-increment:steps}
+.boot-steps h3 {display:flex;align-items:center;gap:9px;font-size:16px}
+.boot-steps h3::before {
+  content:counter(steps);color:var(--blue);background:var(--wash);
+  font:600 14px/28px var(--mono);text-align:center;width:28px;border-radius:50%;
+}
+#success .boot-steps p {margin:10px 0 0}
+#success .boot-sequence {color:var(--blue);font:600 13px/1.6 var(--mono)}
+#success #bootWarning {background:var(--warning);color:var(--error);margin:24px 0 0;padding:13px 16px;border-radius:12px}
+@media(max-width:900px) {
+  .boot-steps {grid-template-columns:1fr;gap:20px}
+  main:has(#success:not([hidden])) {row-gap:18px}
+  .keys kbd {font-size:14px;padding:8px 12px}
+}

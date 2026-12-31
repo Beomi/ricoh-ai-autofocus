@@ -82,14 +82,35 @@
     <small class="hint" data-en="Select the card root containing DCIM. Granting write access starts installation.">DCIM이 보이는 카드 최상위 폴더를 선택하세요. 쓰기를 허용하면 설치가 시작됩니다.</small>
   </fieldset>
 
-  <section id="success" hidden>
-    <h3 data-en="Before you start shooting">카메라에서 시작하기</h3>
-    <p data-en="Safely eject in your OS. Insert the card with the camera off and a charged battery.">운영체제에서 카드를 안전하게 꺼내세요. 배터리를 충전하고 전원이 꺼진 카메라에 카드를 넣으세요.</p>
-    <p id="first" data-en="Check there is no .bin at the card root. Hold MENU and power on once. Wait for Script Enable → Complete and automatic shutdown. Never confirm a firmware update.">카드 최상위에 .bin이 없는지 확인한 후 한 번만 MENU를 누른 채 전원을 켜세요. Script Enable → Complete 후 자동으로 꺼질 때까지 기다리세요. 펌웨어 업데이트는 승인하지 마세요.</p>
-    <p data-en="Power on normally without MENU. Use Auto-area AF, Face/Eye detection for Auto-area AF only, 3:2 and 28 mm.">MENU 없이 평소처럼 켜세요. 자동 영역 AF, 얼굴·눈 검출은 자동 영역 AF만, 3:2, 28 mm로 설정하세요.</p>
-    <button class="link" id="another" data-en="Prepare another card">다른 카드 준비</button>
-  </section>
+  <button class="link" id="another" hidden data-en="Prepare another card">다른 카드 준비</button>
   <div class="privacy"><svg><use href="#lock"/></svg><span data-en="Processed locally. No files are uploaded.">모든 파일은 내 컴퓨터에서만 처리됩니다.</span></div>
+</section>
+<section id="success" hidden aria-labelledby="bootTitle">
+  <div class="boot-heading">
+    <div>
+      <div class="eyebrow"><svg><use href="#camera"/></svg><span id="bootLabel"></span></div>
+      <h2 id="bootTitle" tabindex="-1"></h2>
+    </div>
+    <div class="keys" aria-hidden="true"><span id="menuKey"><kbd>MENU</kbd> + </span><kbd>POWER</kbd></div>
+  </div>
+  <ol class="boot-steps">
+    <li>
+      <h3 data-en="Insert the SD card">SD 카드 넣기</h3>
+      <p id="binCheck" data-en="Check that the card root has no .bin file. Keep the files inside SCRIPT/GRKIT/.">카드 최상위에 .bin 파일이 없는지 확인하세요. SCRIPT/GRKIT/ 안의 파일은 그대로 두세요.</p>
+      <p data-en="Safely eject the card on your computer. With a charged battery and the camera off, insert the card.">컴퓨터에서 카드를 안전하게 꺼내세요. 충전된 배터리를 장착하고 전원이 꺼진 카메라에 카드를 넣으세요.</p>
+    </li>
+    <li id="first">
+      <h3 data-en="Enable SD scripts once">SD 스크립트 활성화하기</h3>
+      <p data-en="Hold MENU first, then press the power button. Wait for the sequence below and let the camera turn itself off.">MENU 버튼을 먼저 누른 상태에서 전원 버튼을 누르세요. 아래 문구가 차례로 표시되고 카메라가 스스로 꺼질 때까지 기다리세요.</p>
+      <p class="boot-sequence">Mode Set Command → Script Enable → Complete</p>
+    </li>
+    <li>
+      <h3 data-en="Power on normally">일반 부팅하기</h3>
+      <p id="normalBoot"></p>
+      <p data-en="Set focus to Auto-area AF, Face/Eye Detection to Auto-area AF only, aspect ratio to 3:2 and focal length to 28 mm.">초점은 자동 영역 AF, 얼굴·눈 검출은 자동 영역 AF만, 화면 비율은 3:2, 초점 거리는 28 mm로 설정하세요.</p>
+    </li>
+  </ol>
+  <p id="bootWarning" data-en="Do not confirm a firmware update. If an update has already started, leave the power and battery alone and follow Ricoh’s instructions.">펌웨어 업데이트 확인 화면이 뜨면 승인하지 마세요. 이미 업데이트가 시작됐다면 전원과 배터리를 건드리지 말고 Ricoh 공식 안내를 따르세요.</p>
 </section>
 </main>
 <footer><span data-en="Experimental community project · Unaffiliated with Ricoh and GRKit">비공식 실험 프로젝트 · Ricoh 및 GRKit과 독립적으로 개발되었습니다.</span><nav>

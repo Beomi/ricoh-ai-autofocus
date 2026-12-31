@@ -5,7 +5,7 @@ let english = new URLSearchParams(location.search).get('lang') === 'en'
 let files = null
 let busy = false
 let writing = false
-let installed = 0
+let installed = null
 let sourceLabel = ''
 let message = null
 const t = (ko, en) => english ? en : ko
@@ -33,12 +33,27 @@ function describe(error) {
   const detail = error.detail || (error.cause ? describe(error.cause) : error.name === 'Error' ? '' : error.name)
   return [label, detail].filter(Boolean).join('\n')
 }
+function updateBootGuide() {
+  $('success').hidden = $('another').hidden = !installed
+  if (!installed) return
+  const { firstUse } = installed
+  for (const id of ['menuKey', 'first', 'binCheck', 'bootWarning']) $(id).hidden = !firstUse
+  $('bootLabel').textContent = firstUse
+    ? t('이 카메라에서 최초 1회', 'Once per camera')
+    : t('이미 활성화된 카메라', 'SD scripts already enabled')
+  $('bootTitle').textContent = firstUse
+    ? t('MENU 버튼을 누른 채 전원을 켜세요', 'Hold MENU while powering on')
+    : t('MENU를 누르지 말고 전원만 켜세요', 'Power on without pressing MENU')
+  $('normalBoot').textContent = firstUse
+    ? t('자동으로 꺼진 후 다시 켤 때부터는 MENU 없이 전원 버튼만 누르세요.', 'After automatic shutdown, press only the power button to restart. Use normal power-on from now on.')
+    : t('이미 SD 스크립트가 켜져 있으므로 전원 버튼만 누르고 로딩을 기다리세요.', 'SD scripts are enabled. Press only the power button and wait for loading to finish.')
+}
+
 function update() {
   $('compat').hidden = supported
   $('controls').disabled = !supported || busy
   $('controls').hidden = Boolean(installed)
-  $('success').hidden = !installed
-  $('first').hidden = !$('enable').checked
+  updateBootGuide()
   $('install').disabled = !files || !$('confirm').checked || busy
   $('lang').disabled = busy
   $('activationTip').textContent = $('enable').checked
@@ -57,7 +72,7 @@ function update() {
   $('progress').hidden = !busy
   $('status').classList.toggle('good', !!installed)
   $('status').textContent = installed
-    ? t('설치 완료 · ', 'Installed · ') + installed + t('개 파일 재검증 완료', ' files verified') + ' · ' + mode()
+    ? t('설치 완료 · ', 'Installed · ') + installed.count + t('개 파일 재검증 완료', ' files verified') + ' · ' + installed.mode
     : message ? describe(message) : ''
 }
 function translate() {
@@ -96,7 +111,10 @@ async function task(action) {
     busy = false
     writing = false
     update()
-    if (message || installed) $('status').scrollIntoView({ block: 'nearest' })
+    if (installed) {
+      $('bootTitle').focus({ preventScroll: true })
+      $('status').scrollIntoView({ block: 'start' })
+    } else if (message) $('status').scrollIntoView({ block: 'nearest' })
   }
 }
 async function build(firmware) {
@@ -185,16 +203,20 @@ $('install').onclick = () => task(async () => {
   await navigator.locks.request('tenaf-install', { ifAvailable: true }, async lock => {
     if (!lock) fail('busy')
     writing = true
-    installed = await install(root, files, ref, mode(), $('enable').checked, (stage, path, done, total) => {
+    const firstUse = $('enable').checked
+    const selectedMode = mode()
+    const count = await install(root, files, ref, selectedMode, firstUse, (stage, path, done, total) => {
       const label = stage === 'writing' ? t('기록 중', 'Writing') : t('재검증 중', 'Verifying')
       progress(label + ' · ' + root.name + ' / ' + path, 100 * done / total)
     })
+    installed = { count, firstUse, mode: selectedMode }
   })
 })
 $('another').onclick = () => {
-  installed = 0
+  installed = null
   $('confirm').checked = false
   update()
+  $('confirm').focus()
 }
 window.addEventListener('beforeunload', event => {
   if (writing) {
